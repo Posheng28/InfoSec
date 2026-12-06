@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資安全解：駭客打哪裡、防線在哪裡</title>
+<meta name="description" content="從網路邊界一路打進晶片：資安在防什麼、在怕什麼、誰在做，台股依資安營收占比排行。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+--teal:#0e6e8c;--teal-soft:#e3f0f3;--amber:#a96812;--amber-soft:#f6ecd9;--glow:#f4b648;--red:#b3362c;--threat:#ff6b5e;--shield:#4fd8e8;
+--paper:#faf8f4;--card:#fffdf9;--ink:#1c1f26;--mute:#5f646e;--line:#e4dfd5;--night:#05080d;--dt:#eaf2fb;--ds:#a9bdd0;--dm:#8ea3b8;--ui:1}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 導覽列 */
+nav.top{position:fixed;inset:0 0 auto 0;height:calc(52px*var(--ui));z-index:30;display:flex;align-items:center;gap:calc(4px*var(--ui));padding:0 calc(22px*var(--ui));background:rgba(250,248,244,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:background .3s,color .3s,border-color .3s;font-size:calc(14px*var(--ui))}
+nav.top .brand{font-family:var(--serif);font-weight:900;font-size:calc(17px*var(--ui));margin-right:auto;text-decoration:none;white-space:nowrap}
+nav.top a.l{text-decoration:none;padding:calc(6px*var(--ui)) calc(9px*var(--ui));border-radius:8px;white-space:nowrap;color:var(--mute)}
+nav.top a.l.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--teal)}
+nav.top.dark{background:linear-gradient(rgba(5,8,13,.82),rgba(5,8,13,0));border-color:transparent;color:var(--dt)}
+nav.top.dark a.l{color:var(--ds)}nav.top.dark a.l.on{color:#fff;box-shadow:inset 0 -2px 0 var(--glow)}
+
+/* 3D 捲動區 */
+#story{position:relative}
+.sticky{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--night)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#veil{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(95,214,255,.30),rgba(8,14,24,.97) 64%);z-index:1}
+.sticky::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,13,.78) 0,rgba(5,8,13,.45) 34%,rgba(5,8,13,0) 58%);opacity:var(--hv,1);transition:opacity .2s}
+#hero{position:absolute;left:6vw;top:52%;transform:translateY(-50%);width:min(calc(660px*var(--ui)),52vw);color:var(--dt);z-index:5}
+#hero .eye{font-size:calc(14px*var(--ui));letter-spacing:.18em;color:var(--glow);font-weight:700}
+#hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,5vw,calc(76px*var(--ui)));line-height:1.12;margin:.25em 0 .35em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#hero h1 em{font-style:normal;color:var(--threat)}
+#hero .lead{font-size:calc(18px*var(--ui));color:var(--ds);margin:0 0 1.1em;max-width:34em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10px*var(--ui));margin:0 0 calc(18px*var(--ui))}
+.kpi{background:rgba(12,20,32,.66);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:calc(12px*var(--ui)) calc(14px*var(--ui));backdrop-filter:blur(8px)}
+.kpi b{display:block;font-family:var(--serif);font-weight:900;font-size:calc(27px*var(--ui));line-height:1.15;color:var(--glow)}
+.kpi b.r{color:var(--threat)}.kpi b.c{color:var(--shield)}
+.kpi span{display:block;font-size:calc(14px*var(--ui));color:var(--ds);line-height:1.5;margin-top:4px}
+.why{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10px*var(--ui));font-size:calc(14px*var(--ui));color:var(--ds)}
+.why::before{content:"";position:absolute;left:8px;right:8px;top:7px;height:2px;background:linear-gradient(90deg,var(--threat),var(--glow),var(--shield));opacity:.7}
+.why li{list-style:none;position:relative;padding-top:20px;line-height:1.5}
+.why li::before{content:"";position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--night);border:2px solid var(--glow)}
+.why li b{display:block;color:var(--dt);font-size:calc(15px*var(--ui))}
+.why ol{display:contents}
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--dm);font-size:calc(13px*var(--ui));letter-spacing:.2em;z-index:5}
+#hint::after{content:"";display:block;width:1px;height:28px;margin:8px auto 0;background:linear-gradient(var(--dm),transparent);animation:hint 1.8s infinite}
+@keyframes hint{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(1);transform-origin:bottom;opacity:0}}
+
+/* 站卡（深色玻璃） */
+#card{position:absolute;right:4vw;top:50%;transform:translateY(-50%);width:min(calc(500px*var(--ui)),40vw);max-height:84vh;overflow:auto;z-index:6;visibility:hidden;opacity:0;
+background:rgba(9,15,25,.76);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);color:var(--dt);padding:calc(20px*var(--ui)) calc(22px*var(--ui));font-size:calc(16px*var(--ui));line-height:1.65;scrollbar-width:thin}
+.in .c-eye{display:flex;align-items:center;gap:10px;font-size:calc(13px*var(--ui));font-weight:700;letter-spacing:.12em;color:var(--glow)}
+.in .c-eye span{color:var(--dm);letter-spacing:.06em;font-weight:500}
+.in h2{font-family:var(--serif);font-weight:900;font-size:calc(27px*var(--ui));line-height:1.3;margin:.2em 0 .45em}
+.in .c-lead{color:var(--ds);margin:0 0 .8em}
+.rows{margin:0 0 .6em;display:grid;gap:calc(8px*var(--ui))}
+.rows .r{display:grid;grid-template-columns:calc(92px*var(--ui)) 1fr;gap:10px;align-items:start;padding:calc(8px*var(--ui)) calc(10px*var(--ui));border-radius:10px;background:rgba(255,255,255,.035)}
+.rows dt{font-size:calc(13px*var(--ui));font-weight:700;letter-spacing:.04em;padding-top:2px;display:flex;align-items:center;gap:6px}
+.rows dt::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.rows .fear dt{color:var(--threat)}.rows .fear dt::before{background:var(--threat);box-shadow:0 0 10px var(--threat)}
+.rows .def dt{color:var(--shield)}.rows .def dt::before{background:var(--shield);box-shadow:0 0 10px var(--shield)}
+.rows .ai dt{color:var(--glow)}.rows .ai dt::before{background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.rows dd{margin:0;color:var(--dt)}
+.c-k{display:flex;align-items:baseline;gap:12px;margin:.3em 0 .7em;padding:calc(10px*var(--ui)) calc(12px*var(--ui));border-radius:12px;background:linear-gradient(90deg,rgba(244,182,72,.12),transparent)}
+.c-k b{font-family:var(--serif);font-weight:900;font-size:calc(26px*var(--ui));color:var(--glow);white-space:nowrap}
+.c-k span{color:var(--ds);font-size:calc(14px*var(--ui));line-height:1.5}
+.c-sub{font-size:calc(13px*var(--ui));font-weight:700;color:var(--dm);letter-spacing:.08em;margin:.6em 0 .35em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:999px;padding:calc(2px*var(--ui)) calc(11px*var(--ui));font-size:calc(14px*var(--ui));line-height:1.7;color:var(--dt)}
+.chip b{color:var(--glow);font-weight:700}
+.chip.est b{color:var(--ds)}
+.chip:hover{border-color:var(--glow)}
+.more{font-size:calc(13px*var(--ui));color:var(--dm);align-self:center}
+.c-gl{margin-top:.7em;font-size:calc(14px*var(--ui));color:var(--ds);line-height:1.55}
+.c-gl span{display:inline-block;margin-right:8px;font-weight:700;color:var(--dm);letter-spacing:.06em}
+
+/* 左側站別 */
+#rail{position:absolute;left:calc(18px*var(--ui));top:50%;transform:translateY(-50%);z-index:5;margin:0;padding:0;list-style:none;opacity:0;transition:opacity .4s}
+#rail.on{opacity:1}
+#rail li.gap{height:10px}
+#rail button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:calc(3px*var(--ui)) 0;color:var(--dm);font-size:calc(13px*var(--ui))}
+#rail button i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dm);flex:none}
+#rail button span{opacity:0;transform:translateX(-4px);transition:.2s;white-space:nowrap}
+#rail:hover button span,#rail button.on span{opacity:1;transform:none}
+#rail button.on{color:var(--dt)}#rail button.on i{background:var(--glow);border-color:var(--glow);box-shadow:0 0 10px var(--glow)}
+#mark{position:absolute;left:0;top:0;width:calc(58px*var(--ui));height:calc(58px*var(--ui));margin:calc(-29px*var(--ui)) 0 0 calc(-29px*var(--ui));border-radius:50%;border:2px solid var(--shield);box-shadow:0 0 18px rgba(79,216,232,.6),inset 0 0 12px rgba(79,216,232,.35);z-index:4;pointer-events:none;opacity:0}
+#mark::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--shield);opacity:.5;animation:ping 2s infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+
+/* 沒有 WebGL：各站改成一般區塊 */
+#fb{display:none}
+#story.nogl .sticky{display:none}
+#story.nogl #fb{display:block;padding:calc(80px*var(--ui)) 16px 40px;max-width:900px;margin:0 auto}
+#story.nogl #fb .in{background:rgba(9,15,25,.9);border:1px solid rgba(255,255,255,.09);border-radius:18px;color:var(--dt);padding:20px 22px;margin:0 0 16px;font-size:calc(16px*var(--ui))}
+
+/* 深色章節 */
+.dk{background:#070c14;color:var(--dt);padding:calc(70px*var(--ui)) 0 calc(60px*var(--ui))}
+.dk .wrap{max-width:calc(1200px*var(--ui));margin:0 auto;padding:0 calc(28px*var(--ui))}
+.dk h2.ct{font-family:var(--serif);font-weight:900;font-size:calc(34px*var(--ui));line-height:1.3;margin:0 0 .3em}
+.dk .sub{color:var(--ds);font-size:calc(18px*var(--ui));margin:0 0 1.4em;max-width:48em}
+.dk .num{display:inline-block;font-family:var(--sans);font-size:calc(13px*var(--ui));font-weight:700;letter-spacing:.12em;color:var(--glow);margin-bottom:6px}
+.grid{display:grid;gap:calc(14px*var(--ui))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:calc(18px*var(--ui)) calc(20px*var(--ui));font-size:calc(16px*var(--ui))}
+.dcard h3{font-family:var(--serif);font-size:calc(21px*var(--ui));margin:0 0 .35em;line-height:1.35}
+.dcard p{margin:.2em 0;color:var(--ds)}
+.dcard .big{font-family:var(--serif);font-weight:900;font-size:calc(30px*var(--ui));color:var(--glow);line-height:1.2}
+.tag{display:inline-block;font-size:calc(13px*var(--ui));font-weight:700;border-radius:4px;padding:0 7px;margin-right:6px}
+.tag.r{background:rgba(255,107,94,.16);color:var(--threat)}.tag.c{background:rgba(79,216,232,.14);color:var(--shield)}.tag.a{background:rgba(244,182,72,.15);color:var(--glow)}
+
+/* 時間軸（深色） */
+.tl{position:relative;margin:calc(10px*var(--ui)) 0 0;padding:0 0 0 calc(26px*var(--ui));list-style:none}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--threat),var(--glow),var(--shield))}
+.tl li{position:relative;margin:0 0 calc(14px*var(--ui));font-size:calc(16px*var(--ui))}
+.tl li::before{content:"";position:absolute;left:calc(-26px*var(--ui));top:7px;width:12px;height:12px;border-radius:50%;background:#070c14;border:2px solid var(--glow);transform:translateX(1px)}
+.tl time{display:block;font-size:calc(13px*var(--ui));font-weight:700;color:var(--glow);letter-spacing:.06em}
+.tl b{color:var(--dt)}.tl p{margin:.1em 0 0;color:var(--ds)}
+
+/* 紙本章節 */
+main.paper{background:var(--paper);color:var(--ink)}
+@media(min-width:900px){main.paper{zoom:calc(1.06*var(--ui,1))}}
+.ch{padding:54px 0;border-top:1px solid var(--line)}
+.ch:first-child{border-top:0}
+.ch .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.ch h2.ct{font-family:var(--serif);font-weight:900;font-size:31px;line-height:1.3;margin:0 0 .25em;display:flex;align-items:center;gap:12px}
+.ch h2.ct i{font-style:normal;font-family:var(--sans);font-size:15px;font-weight:700;background:var(--teal);color:#fff;border-radius:8px;padding:2px 10px}
+.ch .sub{color:var(--mute);margin:0 0 1.3em;max-width:46em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{font-family:var(--serif);font-size:20px;margin:0 0 .3em;line-height:1.35}
+.card p{margin:.2em 0;color:var(--mute)}
+.note{background:var(--amber-soft);border-radius:12px;padding:12px 16px;margin:12px 0}
+
+/* 台股排行 */
+.rk-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.rk-tools button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;font-size:15px}
+.rk-tools button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rk-tools .lg{margin-left:auto;font-size:14px;color:var(--mute);display:flex;gap:14px;align-items:center}
+.rk-tools .lg i{display:inline-block;width:22px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px;background:var(--teal)}
+.rk-tools .lg i.s{background:repeating-linear-gradient(135deg,var(--teal) 0 3px,rgba(14,110,140,.25) 3px 6px)}
+.rk{border-top:1px solid var(--line)}
+.rk details{border-bottom:1px solid var(--line)}
+.rk summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 76px 18px;gap:14px;align-items:center;padding:10px 4px;cursor:pointer}
+.rk summary::-webkit-details-marker{display:none}
+.rk summary:hover{background:#f3efe6}
+.rk-name{font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rk-name small{font-weight:500;color:var(--mute);font-size:14px}
+.rk-lay{font-size:13px;color:var(--teal);background:var(--teal-soft);border-radius:4px;padding:0 6px;font-weight:700;white-space:nowrap}
+.bar{height:14px;border-radius:4px;background:#eee8dc;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--teal)}
+.bar i.s{background:repeating-linear-gradient(135deg,var(--teal) 0 3px,rgba(14,110,140,.25) 3px 6px)}
+.rk-pct{font-family:var(--serif);font-weight:900;font-size:19px;text-align:right}
+.rk-pct.na{font-family:var(--sans);font-weight:500;font-size:14px;color:var(--mute)}
+.rk summary::after{content:"＋";color:var(--mute);text-align:center}
+.rk details[open] summary::after{content:"－"}
+.rk-d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px 4px 16px}
+.rk-d section{background:#f3efe6;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.65}
+.rk-d h4{margin:0 0 .3em;font-size:14px;color:var(--teal);letter-spacing:.06em}
+.rk-d ul{margin:0;padding-left:1.1em}
+.rk-d .warn{color:var(--red)}
+
+.rk-more{display:block;width:100%;margin:12px 0 0;padding:10px;border:1px dashed var(--line);background:#fff;border-radius:12px;color:var(--teal);font-size:15px}
+.rk-more:hover{border-color:var(--teal)}
+footer{background:var(--paper);color:var(--mute);font-size:14px;text-align:center;padding:30px 16px 60px;border-top:1px solid var(--line)}
+
+/* 各章元件 */
+.ai3 .dcard .ic{width:44px;height:44px;margin-bottom:8px}
+.ai3 .eg{margin-top:.6em;padding-top:.6em;border-top:1px dashed rgba(255,255,255,.12);font-size:calc(14.5px*var(--ui));color:var(--ds)}
+.ai3 .eg b{color:var(--glow);font-weight:700;margin-right:6px}
+.find{list-style:none;margin:0;padding:0;display:grid;gap:calc(10px*var(--ui))}
+.find li{display:grid;grid-template-columns:calc(120px*var(--ui)) 1fr;gap:12px;align-items:baseline;padding-bottom:calc(10px*var(--ui));border-bottom:1px solid rgba(255,255,255,.07)}
+.find li:last-child{border:0}
+.find .n{font-family:var(--serif);font-weight:900;font-size:calc(24px*var(--ui));color:var(--threat);line-height:1.2}
+.find .w b{color:var(--dt)}.find .w span{display:block;color:var(--ds);font-size:calc(14.5px*var(--ui))}
+.find.def .n{color:var(--shield)}.find.def li{grid-template-columns:calc(34px*var(--ui)) 1fr}
+.tl2{columns:2;column-gap:calc(36px*var(--ui))}
+.tl2 li{break-inside:avoid}
+.hndl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:calc(18px*var(--ui));align-items:center}
+.hndl svg{width:100%;height:auto;display:block}
+table.dt{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--ui))}
+table.dt th{text-align:left;font-size:calc(13px*var(--ui));color:var(--dm);font-weight:700;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+table.dt td{padding:10px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;color:var(--ds)}
+table.dt td:first-child{color:var(--dt);font-weight:700;white-space:nowrap}
+.chart{width:100%;height:auto;display:block}
+.hs2{display:grid;grid-template-columns:1fr 1fr;gap:calc(14px*var(--ui))}
+.hs2 ul{margin:.3em 0 0;padding-left:1.1em}.hs2 li{margin:.25em 0;color:var(--ds)}.hs2 li b{color:var(--dt)}
+.dep{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dep span{background:rgba(79,216,232,.08);border:1px solid rgba(79,216,232,.25);border-radius:10px;padding:6px 10px;font-size:calc(14px*var(--ui));color:var(--ds)}
+.dep b{color:var(--shield);margin-right:6px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:.5em 0 0}
+.pchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 11px;font-size:15px}
+.pchip b{color:var(--teal);margin-left:5px}
+.pchip:hover{border-color:var(--teal)}
+.g3p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.g2p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card .k{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em}
+.wt{position:relative;max-width:1000px;margin:6px auto 0;padding:4px 0}
+.wt::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(var(--teal),#7fb9c9 70%,var(--line));border-radius:3px}
+.wy{position:relative;display:flex;justify-content:center;margin:22px 0 10px}.wy:first-child{margin-top:0}
+.wy span{position:relative;z-index:1;background:var(--teal);color:#fff;font-family:var(--serif);font-weight:900;font-size:21px;padding:3px 16px;border-radius:999px;box-shadow:0 0 0 5px var(--paper)}
+.wy.now span{background:var(--amber)}.wy em{position:absolute;left:calc(50% + 62px);top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;font-weight:700;color:var(--amber)}
+.we{position:relative;width:calc(50% - 36px);margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.6}
+.we.L{margin-right:auto}.we.R{margin-left:auto}
+.we::before{content:"";position:absolute;top:16px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--teal)}
+.we.L::before{right:-45px}.we.R::before{left:-45px}
+.we::after{content:"";position:absolute;top:22px;width:24px;height:2px;background:var(--line)}
+.we.L::after{right:-25px}.we.R::after{left:-25px}
+.we time{display:block;font-weight:900;color:var(--teal);font-size:14px;letter-spacing:.04em}
+@media(max-width:700px){.wt::before{left:12px}.wy{justify-content:flex-start}.wy span{margin-left:0}.wy em{left:96px}
+ .we,.we.L,.we.R{width:auto;margin:0 0 10px 34px}.we.L::before,.we.R::before{left:-29px;right:auto}.we.L::after,.we.R::after{left:-13px;right:auto;width:10px}}
+.wl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.wl li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:3px solid var(--teal)}
+.wl time{display:block;font-family:var(--serif);font-weight:900;font-size:20px;color:var(--teal)}
+.risk{background:#fbeeec;border-radius:12px;padding:12px 16px;margin-top:14px}
+.risk h3{margin:0 0 .3em;font-size:17px;color:var(--red)}.risk ol{margin:0;padding-left:1.3em}.risk li{margin:.25em 0}
+.us{border-top:1px solid var(--line)}
+.us details{border-bottom:1px solid var(--line)}
+.us summary{list-style:none;display:grid;grid-template-columns:76px minmax(0,1.3fr) minmax(0,1fr) 120px 18px;gap:12px;align-items:center;padding:10px 4px;cursor:pointer}
+.us summary::-webkit-details-marker{display:none}.us summary:hover{background:#f3efe6}
+.us .tk{font-family:var(--serif);font-weight:900;font-size:18px;color:var(--teal)}
+.us .nm{font-weight:700}.us .nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.us .tg{display:flex;flex-wrap:wrap;gap:4px}.us .tg span{font-size:12.5px;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:4px;padding:0 6px}
+.us .rv{text-align:right;font-size:14px;color:var(--mute)}.us .rv b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink)}
+.us summary::after{content:"＋";color:var(--mute);text-align:center}.us details[open] summary::after{content:"－"}
+.us .ud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 4px 14px}
+.us .ud section{background:#f3efe6;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.us .ud h4{margin:0 0 .3em;font-size:14px;color:var(--teal)}
+.mk{margin:6px 0 18px}
+.mk .row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 120px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.mk .row b{font-family:var(--serif);font-size:17px;text-align:right}
+.segs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.segs .card h3{font-size:16px;font-family:var(--sans)}.segs .card p{font-size:14.5px}
+@media(max-width:700px){.hndl,.hs2{grid-template-columns:1fr}.tl2{columns:1}.find li{grid-template-columns:96px 1fr}
+ .g3p,.g2p,.segs{grid-template-columns:1fr}.us summary{grid-template-columns:60px minmax(0,1fr) 90px 14px}.us .tg{display:none}.us .ud{grid-template-columns:1fr}
+ .mk .row{grid-template-columns:1fr 90px}.mk .row .bar{display:none}
+ table.dt,table.dt tbody,table.dt tr,table.dt td{display:block;width:auto}table.dt thead{display:none}
+ table.dt tr{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}table.dt td{border:0;padding:2px 0;font-size:14.5px}
+ table.dt td:first-child{white-space:normal;font-size:15.5px;margin-bottom:2px}
+ table.dt td:nth-child(2)::before{content:"用途　";color:var(--dm)}table.dt td:nth-child(3)::before{content:"威脅　";color:var(--threat)}table.dt td:nth-child(4)::before{content:"建議　";color:var(--shield)}}
+
+.rsa h3{margin-bottom:.2em}.rsa .s2{color:var(--ds);margin:0 0 .8em}
+.rsa-g{display:flex;flex-wrap:wrap;gap:calc(10px*var(--ui)) calc(18px*var(--ui));margin:0 0 .8em}
+.rsa-g label{display:flex;align-items:center;gap:8px;color:var(--ds);font-size:calc(15px*var(--ui))}
+.rsa-g select,.rsa-g input{font:inherit;font-size:calc(16px*var(--ui));background:#0d1522;color:var(--dt);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:3px 8px;width:calc(92px*var(--ui))}
+.rsa-st{margin:0 0 .8em;padding-left:1.4em;color:var(--ds)}.rsa-st li{margin:.3em 0}
+.rsa-st b{font-family:ui-monospace,Consolas,monospace;color:var(--glow);font-weight:700}
+.rsa-st b.k{color:var(--threat)}.rsa-st b.pub{color:var(--shield)}
+.rsa-btn{border:1px solid var(--threat);background:rgba(255,107,94,.12);color:var(--dt);border-radius:10px;padding:6px 16px;font-size:calc(15px*var(--ui))}
+.rsa-btn:hover{background:rgba(255,107,94,.22)}
+.rsa-out{min-height:1.6em;margin:.7em 0 .3em;color:var(--dt)}.rsa-out b{color:var(--threat)}
+.rsa-note{margin:.4em 0 0;color:var(--dm);font-size:calc(14.5px*var(--ui))}
+.adv{margin:.2em 0 0;padding-left:1.3em;color:var(--ds);display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(300px*var(--ui)),1fr));gap:4px calc(28px*var(--ui))}.adv li{margin:.2em 0}
+.locks{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(14px*var(--ui));margin:.4em 0 .9em}
+.lk{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:calc(14px*var(--ui)) calc(16px*var(--ui))}
+.lk.hot{border-color:rgba(255,107,94,.55);background:rgba(255,107,94,.07)}
+.lk-n{font-family:var(--serif);font-weight:900;font-size:calc(24px*var(--ui));color:var(--glow)}.lk.hot .lk-n{color:var(--threat)}
+.lk-h{margin:.15em 0 .5em;color:var(--dt);font-weight:700}
+.lk p{margin:.5em 0 0;color:var(--ds);font-size:calc(15px*var(--ui))}
+.dg{display:flex;flex-wrap:wrap;gap:3px;min-height:16px;align-content:flex-start}.dg i{width:7px;height:7px;border-radius:2px;background:var(--glow);opacity:.75}.lk.hot .dg i{background:var(--threat)}
+.dg-k{margin-top:4px;color:var(--dm);font-size:calc(12.5px*var(--ui))}
+.lk-btn{margin-top:.7em;border:1px solid var(--glow);background:rgba(244,182,72,.12);color:var(--dt);border-radius:10px;padding:5px 14px;font-size:calc(15px*var(--ui))}
+.lk-btn:hover{background:rgba(244,182,72,.24)}.lk-out{min-height:1.4em;color:var(--dt)!important}.lk-out b{color:var(--glow)}
+.rsa-more{margin-top:.8em;border-top:1px solid rgba(255,255,255,.08);padding-top:.6em}.rsa-more summary{cursor:pointer;color:var(--dm);font-size:calc(14.5px*var(--ui))}
+.rsa-more[open] summary{margin-bottom:.7em}
+@media(max-width:700px){.locks{grid-template-columns:1fr}}
+/* 個股深挖（dp-；.dk 是深色章節，別撞名） */
+.dp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.dp-tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;font-size:16px;color:var(--ink)}
+.dp-tabs button b{font-family:var(--serif);font-weight:900;margin-right:6px}.dp-tabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dp{display:none}.dp.on{display:block}
+.dp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.dp-hd h3{font-family:var(--serif);font-weight:900;font-size:28px;margin:0}.dp-hd .m{color:var(--mute);font-size:15px}
+.dp-th{font-size:19px;font-weight:700;margin:0 0 14px;color:var(--teal)}
+.dp-s{margin:0 0 22px}.dp-s>h4{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 10px}
+.dp-s>h4 i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px}
+.dp-kn{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.dp-kn li{background:var(--teal-soft);border-radius:12px;padding:10px 14px}
+.dp-pz{display:grid;gap:10px}
+.dp-pz .card{display:grid;grid-template-columns:minmax(180px,30%) 1fr;gap:6px 18px}
+.dp-pz .q{font-weight:700}.dp-pz .a{margin:0}.dp-ev-ch{display:inline-flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dp-ev-ch button{border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+.dp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dp-gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.dp-gal img{display:block;width:100%;height:170px;object-fit:cover;object-position:top;background:#fff;border-bottom:1px solid var(--line)}
+.dp-gal figcaption{padding:8px 12px;font-size:14.5px;line-height:1.5}.dp-gal figcaption b{color:var(--teal);margin-right:4px}
+.dp-gal figcaption small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+.dp-why{font-size:17px;margin:0 0 10px}
+.dp-cat{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--teal)}
+.dp-cat li{position:relative;margin:0 0 10px;padding-left:4px}.dp-cat li::before{content:"";position:absolute;left:-26px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--teal)}
+.dp-cat time{font-weight:900;color:var(--teal);margin-right:8px}.dp-cat .est{color:var(--amber);font-size:13px;margin:0 8px 0 2px;border:1px solid var(--amber);border-radius:5px;padding:0 5px}.dp-cat p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.dp-t{border-collapse:collapse;width:100%;max-width:680px;font-size:16px;margin-bottom:12px}
+.dp-t th,.dp-t td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right}.dp-t th:first-child,.dp-t td:first-child{text-align:left}
+.dp-t thead th{color:var(--mute);font-weight:700}
+.dp-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 12px}
+.dp-v div{background:var(--amber-soft);border-radius:12px;padding:10px 14px}.dp-v span{display:block;color:var(--mute);font-size:13.5px}
+.dp-v b{font-family:var(--serif);font-weight:900;font-size:24px;color:var(--amber)}.dp-v small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.dp-as{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15px;margin:0;padding:0;list-style:none}
+.dp-as li{border-bottom:1px dashed var(--line);padding:4px 0}.dp-as li small{color:var(--mute);margin-left:4px}
+.dp-rk{margin:0;padding-left:1.2em}.dp-rk li{margin:.3em 0}
+.dp-un summary{cursor:pointer;color:var(--mute);font-size:14.5px;margin-top:8px}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(10,14,20,.88);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+#lb[hidden]{display:none}#lb figure{margin:0;max-width:min(1200px,96vw)}#lb img{max-width:100%;max-height:82vh;display:block;margin:0 auto;background:#fff;border-radius:6px}
+#lb figcaption{color:#eaf2fb;margin-top:10px;font-size:15px;text-align:center}
+@media(max-width:700px){.dp-pz .card{grid-template-columns:1fr}.dp-as{grid-template-columns:1fr}.dp-hd h3{font-size:24px}}
+/* 平板 */
+@media(min-width:701px) and (max-width:1020px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#hero{width:62vw}}
+/* 手機 */
+@media(max-width:700px){
+ nav.top{gap:0;padding:0 10px;overflow-x:auto;scrollbar-width:none}nav.top .brand{margin-right:10px}nav.top a.l{padding:6px 7px;font-size:13px}
+ #hero{left:16px;right:16px;width:auto;top:auto;bottom:70px;transform:none}
+ #hero h1{font-size:34px}#hero .lead{font-size:15.5px}
+ .kpis{grid-template-columns:repeat(3,1fr);gap:6px}.kpi{padding:8px}.kpi b{font-size:19px}.kpi span{font-size:12.5px}
+ .why{display:none}
+ #card{left:10px;right:10px;width:auto;top:auto;bottom:10px;transform:none;max-height:48vh;padding:14px 16px;font-size:15px}
+ .in h2{font-size:22px}.rows .r{grid-template-columns:78px 1fr;padding:6px 8px}.rows dt{font-size:12.5px}
+ #rail{display:none}
+ .dk h2.ct{font-size:26px}.g2,.g3,.g4{grid-template-columns:1fr}
+ .ch{padding:40px 0}.ch .wrap{padding:0 16px}.ch h2.ct{font-size:25px}
+ .rk summary{grid-template-columns:minmax(0,1fr) 92px 64px 14px;gap:8px}.rk-lay{display:none}
+ .rk-d{grid-template-columns:1fr}
+ .rk-tools .lg{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){#hint::after,#mark::after{animation:none}}
+</style>
+</head>
+<body>
+<nav class="top dark" aria-label="章節">
+ <a class="brand" href="#top">資安全解</a>
+ <a class="l" href="#story" data-st="hero">開場</a>
+ <a class="l" href="#story" data-st="people">跟著攻擊走</a>
+ <a class="l" href="#ai">AI 駭客</a>
+ <a class="l" href="#pqc">量子與 PQC</a>
+ <a class="l" href="#ot">工控</a>
+ <a class="l" href="#supply">供應鏈</a>
+ <a class="l" href="#map">全球地圖</a>
+ <a class="l" href="#rank">台股排行</a>
+ <a class="l" href="#deep" id="nav-deep">個股深挖</a>
+ <a class="l" href="#watch">接下來看</a>
+</nav>
+<a id="top"></a>
+<section id="story" aria-label="跟著攻擊走">
+ <div class="sticky">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+  <div id="mark" aria-hidden="true"></div>
+  <div id="hero"></div>
+  <aside id="card" aria-live="polite"></aside>
+  <ol id="rail"></ol>
+  <div id="hint">往下捲</div>
+ </div>
+ <div id="fb"></div>
+</section>
+
+<section class="dk" id="ai"><div class="wrap" id="ai-in"></div></section>
+<section class="dk" id="pqc"><div class="wrap" id="pqc-in"></div></section>
+
+<main class="paper">
+ <section class="ch" id="ot"><div class="wrap" id="ot-in"></div></section>
+ <section class="ch" id="supply"><div class="wrap" id="supply-in"></div></section>
+ <section class="ch" id="map"><div class="wrap" id="map-in"></div></section>
+ <section class="ch" id="rank"><div class="wrap">
+  <h2 class="ct"><i>台股</i>誰真的吃得到資安</h2>
+  <p class="sub" id="rank-sub"></p>
+  <div class="rk-tools"><button class="on" data-k="ps">只算資安產品</button><button data-k="pb">含資安帶動的產品</button>
+   <span class="lg"><span><i></i>公司揭露</span><span><i class="s"></i>推算</span></span></div>
+  <div class="rk" id="rk"></div>
+ </div></section>
+ <section class="ch" id="deep"><div class="wrap" id="deep-in"></div></section>
+ <section class="ch" id="watch"><div class="wrap" id="watch-in"></div></section>
+ <div id="lb" hidden><figure><img alt=""><figcaption></figcaption></figure></div>
+</main>
+<footer id="foot"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+// 中文照詞斷行的入口（實作在檔尾的 module，載好之前什麼都不做）
+const BX=el=>{if(el&&window.bx)window.bx(el);};
+/*@DATA@*/
+/*@DEEP@*/
+/*@MODELS@*/
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const MOB=()=>innerWidth<=700;
+const coBy=c=>CO.find(x=>x.c===c);
+const pctOf=(c,k)=>c[k]==null?null:c[k];
+const pctTxt=v=>v==null?'—':((v%1?v.toFixed(1):v)+'%');
+function uiScale(){document.documentElement.style.setProperty('--ui',innerWidth<=700?'1':Math.min(2.4,Math.max(1,innerWidth/1500)).toFixed(3));}
+addEventListener('resize',uiScale);uiScale();
+
+function chipsOf(codes,max){
+  const cos=codes.map(coBy).filter(Boolean).sort((a,b)=>(pctOf(b,'ps')??-1)-(pctOf(a,'ps')??-1));
+  const show=max?cos.slice(0,max):cos;
+  return show.map(c=>`<button class="chip${c.pse?' est':''}" data-go="${c.c}">${c.n}${c.ps==null?'':`<b>${pctTxt(c.ps)}</b>`}</button>`).join('')+(cos.length>show.length?`<span class="more">＋${cos.length-show.length} 家</span>`:'');
+}
+function cardHTML(i,full){
+  const s=ST[i];if(!s.t)return '';
+  const m=MOB()&&!full,grp=ST.filter(x=>x.t),n=grp.indexOf(s)+1;
+  let h=`<div class="in" data-fb="${s.id}"><div class="c-eye">${s.eye||''}<span>${String(n).padStart(2,'0')} / ${String(grp.length).padStart(2,'0')}</span></div><h2>${s.t}</h2>`;
+  if(s.lead&&!m)h+=`<p class="c-lead">${s.lead}</p>`;
+  h+='<dl class="rows">';
+  if(s.fear)h+=`<div class="r fear"><dt>在怕什麼</dt><dd>${s.fear}</dd></div>`;
+  if(s.def)h+=`<div class="r def"><dt>防線</dt><dd>${s.def}</dd></div>`;
+  if(s.ai)h+=`<div class="r ai"><dt>AI 改變什麼</dt><dd>${s.ai}</dd></div>`;
+  h+='</dl>';
+  if(s.k&&!m)h+=`<div class="c-k"><b>${s.k}</b><span>${s.ks}</span></div>`;
+  if(s.tw&&s.tw.length)h+=`<div class="c-sub">台股誰在做</div><div class="chips">${chipsOf(s.tw,full?0:(m?4:8))}</div>`;
+  if(s.gl&&!m)h+=`<div class="c-gl"><span>全球龍頭</span>${s.gl}</div>`;
+  return h+'</div>';
+}
+function heroHTML(){
+  return `<div class="eye">${HERO.eye}</div><h1>${HERO.h1}</h1><p class="lead">${HERO.lead}</p>`+
+   `<div class="kpis">${KPI.map(k=>`<div class="kpi"><b class="${k.c||''}">${k.v}</b><span>${k.l}</span></div>`).join('')}</div>`+
+   `<ol class="why">${WHY.map(w=>`<li><b>${w.d}</b>${w.t}</li>`).join('')}</ol>`;
+}
+
+/* ================= 3D 場景 ================= */
+(function(){
+const story=$('#story'),sticky=$('.sticky'),cv=$('#gl'),nav=$('nav.top'),hero=$('#hero'),cardEl=$('#card'),hint=$('#hint'),mark=$('#mark'),rail=$('#rail'),veil=$('#veil');
+hero.innerHTML=heroHTML();BX(hero);
+const Q=new URLSearchParams(location.search),FZ=Q.has('s'),FS=parseFloat(Q.get('s')||0),HIDE=Q.has('hide');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=ST.length,PER=.9,SK=['srvOut','lidOff','gpuOut','dieCut','holo'];
+const paperTop=()=>$('main.paper').offsetTop;
+function navDark(){nav.classList.toggle('dark',scrollY<paperTop()-60);}
+if(Q.has('skip')){story.style.display='none';addEventListener('scroll',navDark,{passive:true});navDark();return;}
+function fallback(){story.classList.add('nogl');addEventListener('scroll',navDark,{passive:true});navDark();$('#fb').innerHTML=heroHTML().replace(/^/,'<div class="in">')+'</div>'+ST.map((s,i)=>cardHTML(i,1)).join('');BX($('#fb'));
+  $$('nav.top a[data-st]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const el=$(`#fb [data-fb="${a.dataset.st}"]`)||$('#fb');el.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});}));}
+let R=null;
+try{if(!window.THREE||!window.CyberModels||Q.has('nogl'))throw 0;R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});if(!R.getContext())throw 0;}catch(e){fallback();return;}
+const gl=R.getContext(),GL2=R.capabilities.isWebGL2;
+let HF=false;try{HF=GL2&&!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));}catch(e){}
+R.autoClear=false;R.info.autoReset=false;R.setClearColor(0x05080d,1);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.01,900);
+scene.fog=new THREE.FogExp2(0x05080d,.012);
+{const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;pm.dispose();}
+scene.add(new THREE.HemisphereLight(0x9cc4ff,0x0b0f16,.45));
+const key=new THREE.DirectionalLight(0xfff3e6,1.3);key.position.set(10,24,16);scene.add(key);
+const rimL=new THREE.DirectionalLight(0x5fd6ff,.9);rimL.position.set(-14,8,-10);scene.add(rimL);
+let M=null;
+try{M=CyberModels.build(THREE,{anisotropy:R.capabilities.getMaxAnisotropy()});}catch(e){console.error('models',e);fallback();return;}
+scene.add(M.root);M.root.updateMatrixWorld(true);
+// 機房要暗：環境反射整體壓低（?env= 可調，預設 .35），只留主光、輪廓光和發光件
+{const EK=parseFloat(Q.get('env')||.35),seen=new Set();M.root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m)||!('envMapIntensity' in m))return;seen.add(m);m.envMapIntensity=(m.envMapIntensity??1)*EK;});});}
+const AN=M.anchors||{};
+// 鏡頭看的點：有 a 就跟著模型的錨點走（抽屜滑出時錨點會動），每格重算；d＝再偏移一點
+const TG=c=>{if(c.a&&AN[c.a]){let v=AN[c.a];if(c.a2&&AN[c.a2])v=v.clone().lerp(AN[c.a2],c.w??.5);const d=c.d||[0,0,0];return [v.x+d[0],v.y+d[1],v.z+d[2]];}return c.t||[0,10,0];};
+
+/* 攻擊封包：沿著 paths.attack 往裡鑽，鑽多深看現在在哪一站 */
+const PK=64,path=M.paths&&M.paths.attack,_d=new THREE.Object3D(),_v=new THREE.Vector3();
+let pk=null;
+if(path){pk=new THREE.InstancedMesh(new THREE.SphereGeometry(.03,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(5,.55,.42),fog:false}),PK);pk.frustumCulled=false;scene.add(pk);}
+
+/* 後製：HDR → 光暈（多層降採樣）→ ACES 色調 → 暗角、抖色防色帶 */
+const oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),post=new THREE.Scene();quad.frustumCulled=false;post.add(quad);
+const QV='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const TYPE=HF?THREE.HalfFloatType:THREE.UnsignedByteType;
+const rtS=GL2?new THREE.WebGLMultisampleRenderTarget(4,4,{type:TYPE}):new THREE.WebGLRenderTarget(4,4,{type:TYPE});if(GL2)rtS.samples=4;
+const LV=5,rtB=[];for(let i=0;i<LV;i++)rtB.push(new THREE.WebGLRenderTarget(4,4,{type:TYPE,depthBuffer:false}));
+const dnF=bp=>new THREE.ShaderMaterial({uniforms:{t:{value:null},px:{value:new THREE.Vector2()},thr:{value:HF?2.1:.9}},vertexShader:QV,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D t;uniform vec2 px;uniform float thr;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb*4.+texture2D(t,vU+px*vec2(-1,-1)).rgb+texture2D(t,vU+px*vec2(1,-1)).rgb+texture2D(t,vU+px*vec2(-1,1)).rgb+texture2D(t,vU+px*vec2(1,1)).rgb;c/=8.;'+
+  (bp?'float b=max(c.r,max(c.g,c.b));float s=clamp(b-thr+.5,0.,1.);s=s*s*.5;c*=max(s,b-thr)/max(b,1e-4);c=min(c,vec3(9.));':'')+'gl_FragColor=vec4(c,1.);}'});
+const mDn0=dnF(1),mDn=[];for(let i=1;i<LV;i++)mDn.push(dnF(0));
+const mUp=[];for(let i=0;i<LV-1;i++)mUp.push(new THREE.ShaderMaterial({uniforms:{t:{value:null},px:{value:new THREE.Vector2()}},vertexShader:QV,depthTest:false,depthWrite:false,transparent:true,blending:THREE.AdditiveBlending,
+  fragmentShader:'uniform sampler2D t;uniform vec2 px;varying vec2 vU;void main(){vec3 c=texture2D(t,vU+vec2(-2.,0)*px).rgb+texture2D(t,vU+vec2(2.,0)*px).rgb+texture2D(t,vU+vec2(0,-2.)*px).rgb+texture2D(t,vU+vec2(0,2.)*px).rgb+2.*(texture2D(t,vU+vec2(-1,1)*px).rgb+texture2D(t,vU+vec2(1,1)*px).rgb+texture2D(t,vU+vec2(-1,-1)*px).rgb+texture2D(t,vU+vec2(1,-1)*px).rgb);gl_FragColor=vec4(c/12.,1.);}'}));
+const mCo=new THREE.ShaderMaterial({uniforms:{tS:{value:rtS.texture},tB:{value:rtB[0].texture},uB:{value:.12},uX:{value:1.1}},vertexShader:QV,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tS,tB;uniform float uB,uX;varying vec2 vU;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}'+
+  'void main(){vec3 c=texture2D(tS,vU).rgb+texture2D(tB,vU).rgb*uB;c=aces(c*uX);vec2 q=vU-.5;c*=1.-dot(q,q)*.55;c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}'});
+function pass(m,rt){quad.material=m;R.setRenderTarget(rt);R.render(post,oc);}
+
+/* 版面、捲動 */
+let W=1,H=1,p=0,active=-1,mx=0,my=0,CARD=[];
+function layout(){W=sticky.clientWidth;H=sticky.clientHeight;story.style.height=(H*(1+(N-1)*PER))+'px';const pr=Math.min(devicePixelRatio||1,2);R.setPixelRatio(pr);R.setSize(W,H,false);
+  const w=Math.round(W*pr),h=Math.round(H*pr);rtS.setSize(w,h);for(let i=0;i<LV;i++)rtB[i].setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1)));
+  mDn0.uniforms.px.value.set(1/w,1/h);for(let i=1;i<LV;i++)mDn[i-1].uniforms.px.value.set(1/rtB[i-1].width,1/rtB[i-1].height);for(let i=0;i<LV-1;i++)mUp[i].uniforms.px.value.set(1/rtB[i+1].width,1/rtB[i+1].height);
+  cam.aspect=W/H;CARD=ST.map((s,i)=>cardHTML(i));active=-1;}
+addEventListener('resize',layout);layout();
+rail.innerHTML=ST.map((s,i)=>`${i&&s.gap?'<li class="gap"></li>':''}<li><button data-i="${i}"><i></i><span>${s.nav||s.t||''}</span></button></li>`).join('');
+const RB=$$('#rail button');
+const NAVA=$$('nav.top a.l'),NST=NAVA.map(a=>a.dataset.st?ST.findIndex(s=>s.id===a.dataset.st):-1);
+function goStage(i){scrollTo({top:story.offsetTop+i*H*PER+2,behavior:RM?'auto':'smooth'});}
+NAVA.forEach((a,k)=>{if(NST[k]>=0)a.addEventListener('click',e=>{e.preventDefault();goStage(NST[k]);});});
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goStage(+b.dataset.i);});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},lerp=(a,b,t)=>a+(b-a)*t;
+const GO={tx:0,ty:0,tz:0,az:0,pol:0,r:1,ox:0,oy:0,pk:-1,fov:40,far:600,veil:0},cur=Object.assign({},GO);SK.forEach(k=>{GO[k]=0;cur[k]=0;});let curInit=false;
+function goal(pp){const i=Math.min(N-2,Math.floor(pp)),t=ss(.14,.86,pp-i),A=ST[i],B=ST[i+1],a=A.cam,b=B.cam,m=W/H<.8,ta=TG(a),tb=TG(b);
+  GO.veil=0;GO.snap=-1;if(B.dive)return dive(i,t,A,B,a,b,m,ta,tb);
+  const rr=a.r*Math.pow(b.r/a.r,t),q=b.r/a.r,tw=(q>3||q<1/3)?(rr-a.r)/(b.r-a.r):t;
+  GO.tx=lerp(ta[0],tb[0],tw);GO.ty=lerp(ta[1],tb[1],tw);GO.tz=lerp(ta[2],tb[2],tw);GO.az=lerp(a.az,b.az,t);GO.pol=lerp(a.pol,b.pol,t);GO.fov=lerp(A.fov||40,B.fov||40,t);
+  // 兩站離很遠（機房 ↔ 晶粒、量子電腦）時先拉遠再飛過去，不要從物體中間穿過
+  const dist=Math.hypot(ta[0]-tb[0],ta[1]-tb[1],ta[2]-tb[2]),far=dist/(a.r+b.r);
+  const bump=far>1.5?1+Math.min(2.2,far*.35)*Math.sin(Math.PI*t):1;GO.r=rr*bump*(m?1.22:1);
+  // 遠裁切：每站可設 far（晶粒那站要切掉遠處的機房），兩站之間用對數插值，拉遠時跟著放大
+  const fa=A.far||Math.max(60,a.r*60),fb=B.far||Math.max(60,b.r*60);GO.far=Math.exp(lerp(Math.log(fa),Math.log(fb),t))*bump*(m?1.22:1);
+  GO.ox=m?0:lerp(A.ox||0,B.ox||0,t);GO.oy=m?lerp(A.my||0,B.my||0,t):0;
+  for(const k of SK)GO[k]=lerp((A.st||{})[k]||0,(B.st||{})[k]||0,t);
+  GO.pk=lerp(A.pk??-1,B.pk??-1,t);return GO;}
+// 由大到小：前半段鏡頭鑽進上一站的晶片，中間淡出，後半段從晶粒近處拉開（晶粒模型擺在遠處，靠淡出蓋住換位）
+function dive(i,t,A,B,a,b,m,ta,tb){const D=B.dive,h=t<.5,u=ss(0,1,h?t/.5:(t-.5)/.5);
+  if(h){const tt=D.a&&AN[D.a]?TG({a:D.a}):ta;GO.tx=lerp(ta[0],tt[0],u);GO.ty=lerp(ta[1],tt[1],u);GO.tz=lerp(ta[2],tt[2],u);
+    GO.az=a.az;GO.pol=a.pol;GO.r=a.r*Math.pow(D.k||.12,u)*(m?1.22:1);GO.fov=A.fov||40;GO.far=(A.far||Math.max(60,a.r*60))*(m?1.22:1);
+    GO.ox=m?0:(A.ox||0);GO.oy=m?(A.my||0):0;for(const k of SK)GO[k]=(A.st||{})[k]||0;GO.pk=A.pk??-1;GO.veil=ss(.5,.95,u);}
+  else{GO.tx=tb[0];GO.ty=tb[1];GO.tz=tb[2];GO.az=b.az;GO.pol=b.pol;GO.r=b.r*Math.pow(D.k2||.08,1-u)*(m?1.22:1);GO.fov=B.fov||40;GO.far=(B.far||Math.max(60,b.r*60))*(m?1.22:1);
+    GO.ox=m?0:(B.ox||0);GO.oy=m?(B.my||0):0;for(const k of SK)GO[k]=lerp((A.st||{})[k]||0,(B.st||{})[k]||0,u);GO.pk=B.pk??-1;GO.veil=1-ss(.05,.5,u);}
+  GO.snap=i*2+(h?0:1);return GO;}
+function placeCam(c,tm){const hw=Math.max(0,1-p),az=c.az+Math.sin(tm*.2)*.1*hw+mx*.06,pol=Math.min(3,Math.max(.12,c.pol+my*.04));
+  cam.position.set(c.tx+c.r*Math.sin(pol)*Math.cos(az),c.ty+c.r*Math.cos(pol),c.tz+c.r*Math.sin(pol)*Math.sin(az));cam.lookAt(c.tx,c.ty,c.tz);
+  cam.fov=c.fov*(W/H<.8?1.35:1);cam.near=Math.min(2,Math.max(.004,c.r*.01));cam.far=Math.max(cam.near*50,c.far);cam.updateProjectionMatrix();cam.setViewOffset(W,H,c.ox*W,c.oy*H,W,H);}
+let last=performance.now(),time=FZ?2.4:0,vis=true,FF=0;
+if(HIDE)[hero,cardEl,hint,rail,mark].forEach(e=>e.style.display='none');
+{const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}});try{R.compile(scene,cam);}catch(e){}hid.forEach(o=>o.visible=false);}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;},{rootMargin:'100px'}).observe(story);
+window.STATS={};
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!FZ){navDark();if(!vis)return;}
+  p=FZ?FS:Math.min(N-1,Math.max(0,(scrollY-story.offsetTop)/(H*PER)));
+  if(!FZ&&!RM)time+=dt;
+  const g=goal(p),a=FZ||!curInit?1:1-Math.exp(-dt*7);curInit=true;
+  if(g.snap>=0&&cur.snap>=0&&g.snap!==cur.snap)Object.assign(cur,g);
+  for(const k in g)cur[k]=lerp(cur[k],g[k],a);cur.snap=g.snap;veil.style.opacity=cur.veil>.002?cur.veil.toFixed(3):'0';
+  placeCam(cur,time);
+  const st={};for(const k of SK)st[k]=cur[k];if(M.set)M.set(st);if(M.update)M.update(time);
+  if(pk){const cap=cur.pk;if(cap<=0){pk.visible=false;}else{pk.visible=true;const sc=Math.min(8,Math.max(.4,cur.r*.06));
+    for(let i=0;i<PK;i++){const u=((time*.09+i/PK)%1)*cap;path.getPointAt(Math.min(.999,u),_v);_d.position.copy(_v);_d.scale.setScalar(sc*(.6+.4*Math.sin(i*1.7+time*3)));_d.updateMatrix();pk.setMatrixAt(i,_d.matrix);}
+    pk.instanceMatrix.needsUpdate=true;}}
+  R.info.reset();
+  R.setRenderTarget(rtS);R.clear();R.render(scene,cam);
+  mDn0.uniforms.t.value=rtS.texture;pass(mDn0,rtB[0]);
+  for(let i=1;i<LV;i++){mDn[i-1].uniforms.t.value=rtB[i-1].texture;pass(mDn[i-1],rtB[i]);}
+  for(let i=LV-2;i>=0;i--){mUp[i].uniforms.t.value=rtB[i+1].texture;pass(mUp[i],rtB[i]);}
+  pass(mCo,null);
+  if(!FF){FF=performance.now();window.STATS={calls:R.info.render.calls,tris:R.info.render.triangles};document.documentElement.dataset.ready='1';}
+  // 疊在上面的字
+  hero.style.opacity=Math.max(0,1-p*2.2);sticky.style.setProperty('--hv',Math.max(0,1-p*2.2));hero.style.pointerEvents=p<.3?'auto':'none';hint.style.opacity=Math.max(0,1-p*4);rail.classList.toggle('on',p>.5);
+  const ai=Math.round(p);
+  if(ai!==active){active=ai;cardEl.innerHTML=CARD[ai];BX(cardEl);for(let i=0;i<RB.length;i++)RB[i].classList.toggle('on',i===ai);
+    NAVA.forEach((el,k)=>el.classList.toggle('on',k===(ai>=1?1:0)));}
+  const co=Math.min(1,Math.max(0,1.75-Math.abs(p-ai)*4.4)),has=!!ST[ai].t;cardEl.style.opacity=has?co:0;
+  cardEl.style.transform=MOB()?`translateY(${(1-co)*26}px)`:`translateY(-50%) translateX(${(1-co)*34}px)`;cardEl.style.visibility=co>0&&has?'visible':'hidden';
+  const s=ST[ai],fw=Math.max(0,1-Math.abs(p-ai)*2.4);
+  const mk=s.mk||s.cam.a;
+  if(mk&&AN[mk]&&fw>.05&&!s.nomark){_v.copy(AN[mk]).project(cam);if(_v.z<1){mark.style.opacity=fw;mark.style.transform=`translate(${(_v.x*.5+.5)*W}px,${(-_v.y*.5+.5)*H}px)`;}else mark.style.opacity=0;}else mark.style.opacity=0;
+}
+requestAnimationFrame(frame);
+})();
+
+/* ================= 下半頁：內容由資料檔組出來 ================= */
+const esc=t=>t==null?'':String(t);
+const pchips=codes=>`<div class="pchips">${(codes||[]).map(coBy).filter(Boolean).map(c=>`<button class="pchip" data-go="${c.c}">${c.n}${c.ps==null?'':`<b>${pctTxt(c.ps)}</b>`}</button>`).join('')}</div>`;
+const yr=v=>{const m=String(v||'').match(/(19|20)\d\d/);return m?+m[0]:null;};
+// 「10 億」「2,000 萬」「<100 萬」「20M」→ 數字（畫對數軸用）
+function qn(t){t=String(t||'').replace(/[<約~≈,，\s]/g,'');const m=t.match(/([\d.]+)(億|萬|M|K|k|B)?/);if(!m)return null;const u={億:1e8,萬:1e4,M:1e6,K:1e3,k:1e3,B:1e9}[m[2]]||1;return +m[1]*u;}
+const IC={
+ auto:'<svg class="ic" viewBox="0 0 44 44" fill="none" stroke="#ff6b5e" stroke-width="2"><rect x="6" y="9" width="32" height="22" rx="3"/><path d="M14 37h16M22 31v6"/><path d="M13 17l4 3-4 3M20 24h9" stroke-linecap="round"/></svg>',
+ fake:'<svg class="ic" viewBox="0 0 44 44" fill="none" stroke="#f4b648" stroke-width="2"><circle cx="22" cy="17" r="8"/><path d="M8 38c2-8 8-12 14-12s12 4 14 12"/><path d="M30 8l6-4M34 14h6" stroke-linecap="round"/></svg>',
+ agent:'<svg class="ic" viewBox="0 0 44 44" fill="none" stroke="#4fd8e8" stroke-width="2"><rect x="10" y="12" width="24" height="20" rx="5"/><circle cx="18" cy="22" r="2.5"/><circle cx="26" cy="22" r="2.5"/><path d="M22 6v6M6 22h4M34 22h4" stroke-linecap="round"/></svg>'};
+function renderAI(a){
+  const types=(a.types||[]).map((x,i)=>`<div class="dcard">${[IC.auto,IC.fake,IC.agent][i]||''}<h3>${x.t}</h3><p>${x.d}</p>${x.eg?`<p class="eg"><b>例</b>${x.eg}</p>`:''}</div>`).join('');
+  const find=(a.find||[]).map(x=>`<li><span class="n">${x.num||''}</span><span class="w"><b>${x.who}</b>${x.what}${x.date?`<span>${x.date}</span>`:''}</span></li>`).join('');
+  const def=(a.defend||[]).map(x=>`<li><span class="n">守</span><span class="w"><b>${x.t}</b><span>${x.d}</span></span></li>`).join('');
+  const tl=(a.timeline||[]).map(x=>`<li><time>${x.date}</time><b>${x.t}</b>${x.d?`<p>${x.d}</p>`:''}</li>`).join('');
+  return `<span class="num">A　AI 駭客</span><h2 class="ct">攻擊變快、變便宜，也開始打 AI 本身</h2><p class="sub">${esc(a.lead)}</p>`+
+   `<div class="grid g3 ai3">${types}</div>`+
+   `<div class="grid g2" style="margin-top:calc(14px*var(--ui))"><div class="dcard"><h3>AI 找漏洞有多快</h3><ul class="find">${find}</ul></div><div class="dcard"><h3>AI 也在守門</h3><ul class="find def">${def}</ul></div></div>`+
+   (tl?`<div class="dcard" style="margin-top:calc(14px*var(--ui))"><h3>時間軸</h3><ol class="tl tl2">${tl}</ol></div>`:'');
+}
+function cnsaSVG(rows){
+  if(!rows||!rows.length)return '';
+  const x0=2024,x1=2036,L=250,R=20,W=1100,rh=40,T=36,H=T+rows.length*rh+10,X=y=>L+(y-x0)/(x1-x0)*(W-L-R);
+  let g='';for(let y=x0;y<=x1;y+=2)g+=`<line x1="${X(y)}" y1="${T-6}" x2="${X(y)}" y2="${H-6}" stroke="rgba(255,255,255,.08)"/><text x="${X(y)}" y="${T-14}" fill="#8ea3b8" font-size="14" text-anchor="middle">${y}</text>`;
+  rows.forEach((r,i)=>{const y=T+i*rh+rh/2,p=yr(r.prefer),o=yr(r.only);
+    g+=`<text x="${L-12}" y="${y+6}" fill="#eaf2fb" font-size="16" text-anchor="end">${r.cat}</text>`;
+    if(p&&o)g+=`<rect x="${X(p)}" y="${y-7}" width="${Math.max(2,X(o)-X(p))}" height="14" rx="4" fill="#f4b648" opacity=".85"/>`;
+    if(o)g+=`<rect x="${X(o)}" y="${y-7}" width="${X(x1)-X(o)}" height="14" rx="4" fill="#4fd8e8" opacity=".85"/><text x="${X(o)+8}" y="${y+5}" fill="#05080d" font-size="14" font-weight="700">${o} 起只能用</text>`;
+    else if(p)g+=`<circle cx="${X(p)}" cy="${y}" r="6" fill="#f4b648"/>`;});
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CNSA 2.0 時程">${g}</svg><p style="margin:.4em 0 0;color:var(--dm);font-size:calc(13.5px*var(--ui))"><span style="color:#f4b648">■</span> 開始優先支援　<span style="color:#4fd8e8">■</span> 只能用後量子演算法</p>`;
+}
+function qubitSVG(rows){
+  const pts=(rows||[]).map(r=>({y:yr(r.year),v:qn(r.n),t:r.n,w:r.who})).filter(p=>p.y&&p.v);if(pts.length<2)return '';
+  const W=520,H=260,L=56,R=20,T=20,B=40,ys=pts.map(p=>p.y),y0=Math.min(...ys)-1,y1=Math.max(...ys)+1,lv=pts.map(p=>Math.log10(p.v)),v0=Math.floor(Math.min(...lv))-.3,v1=Math.ceil(Math.max(...lv))+.3;
+  const X=y=>L+(y-y0)/(y1-y0)*(W-L-R),Y=v=>T+(v1-Math.log10(v))/(v1-v0)*(H-T-B);
+  let g=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="rgba(255,255,255,.2)"/>`,d='';
+  pts.sort((a,b)=>a.y-b.y).forEach((p,i)=>{d+=(i?'L':'M')+X(p.y)+' '+Y(p.v);g+=`<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="6" fill="#ff6b5e"/><text x="${X(p.y)}" y="${Y(p.v)-12}" fill="#eaf2fb" font-size="14" font-weight="700" text-anchor="middle">${p.t}</text><text x="${X(p.y)}" y="${H-B+20}" fill="#8ea3b8" font-size="13" text-anchor="middle">${p.y}</text>`;});
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="破解 RSA-2048 需要的量子位元">${`<path d="${d}" fill="none" stroke="#ff6b5e" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>`+g}</svg>`;
+}
+const HNDL='<svg viewBox="0 0 520 170" role="img" aria-label="先收集、後解密"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ea3b8"/></marker></defs>'+
+ '<g font-size="15" fill="#eaf2fb" text-anchor="middle"><rect x="10" y="40" width="130" height="84" rx="12" fill="rgba(255,107,94,.1)" stroke="#ff6b5e"/><text x="75" y="76">今天</text><text x="75" y="100" fill="#a9bdd0" font-size="13.5">偷走加密資料</text>'+
+ '<rect x="195" y="40" width="130" height="84" rx="12" fill="rgba(244,182,72,.1)" stroke="#f4b648"/><text x="260" y="76">存起來</text><text x="260" y="100" fill="#a9bdd0" font-size="13.5">先解不開</text>'+
+ '<rect x="380" y="40" width="130" height="84" rx="12" fill="rgba(79,216,232,.1)" stroke="#4fd8e8"/><text x="445" y="76">量子電腦成熟</text><text x="445" y="100" fill="#a9bdd0" font-size="13.5">一次解開</text></g>'+
+ '<path d="M142 82H190M327 82H375" stroke="#8ea3b8" stroke-width="2" marker-end="url(#ar)"/><text x="260" y="150" fill="#8ea3b8" font-size="13" text-anchor="middle">壽命越長的祕密（國防、醫療、金融）越要先換</text></svg>';
+function renderPQC(q){
+  const alg=(q.alg||[]).map(r=>`<tr><td>${r.name}</td><td>${r.use||''}</td><td>${r.risk||''}</td><td>${r.status||''}</td></tr>`).join('');
+  const li=x=>`<li><b>${x.t}</b>${x.d?`：${x.d}`:''}</li>`;
+  const tl=(q.timeline||[]).map(x=>`<li><time>${x.date}</time><b>${x.t}</b></li>`).join('');
+  return `<span class="num">B　量子與後量子密碼</span><h2 class="ct">今天偷的資料，量子電腦以後解得開</h2><p class="sub">${esc(q.lead)}</p>`+
+   `<div class="dcard hndl">${HNDL}<p style="font-size:calc(16.5px*var(--ui));color:var(--dt)">${esc(q.hndl)}</p></div>`+
+   (q.rsa?rsaHTML(q.rsa):'')+
+   (alg?`<div class="dcard" style="margin-top:calc(14px*var(--ui))"><h3>哪些密碼會被打穿</h3><table class="dt"><thead><tr><th>演算法</th><th>拿來做什麼</th><th>威脅</th><th>現在建議</th></tr></thead><tbody>${alg}</tbody></table></div>`:'')+
+   (q.advice?`<div class="dcard" style="margin-top:calc(14px*var(--ui))"><h3>${q.advice.t}</h3><ol class="adv">${q.advice.items.map(x=>`<li>${x}</li>`).join('')}</ol></div>`:'')+
+   `<div class="dcard" style="margin-top:calc(14px*var(--ui))"><h3>美國國安系統的換裝時程（CNSA 2.0）</h3>${cnsaSVG(q.cnsa)}</div>`+
+   `<div class="grid g2" style="margin-top:calc(14px*var(--ui))"><div class="dcard"><h3>破解 RSA-2048 要幾個量子位元</h3>${qubitSVG(q.qubits)}</div>`+
+   ((q.deploy||[]).length?`<div class="dcard"><h3>已經換上的</h3><div class="dep">${q.deploy.map(x=>`<span><b>${x.who}</b>${x.what}</span>`).join('')}</div></div>`:'<div></div>')+`</div>`+
+   `<div class="dcard hs2" style="margin-top:calc(14px*var(--ui))"><div><span class="tag r">要換硬體</span><ul>${(q.hw||[]).map(li).join('')}</ul></div><div><span class="tag c">軟體升級就好</span><ul>${(q.sw||[]).map(li).join('')}</ul></div></div>`+
+
+   (tl?`<div class="dcard" style="margin-top:calc(14px*var(--ui))"><h3>時間軸</h3><ol class="tl tl2">${tl}</ol></div>`:'');
+}
+function renderOT(o){return `<h2 class="ct"><i>C</i>工控與關鍵基礎設施</h2><p class="sub">${esc(o.lead)}</p><div class="g3p">${(o.threats||[]).map(x=>`<div class="card"><span class="k">在怕什麼</span><h3>${x.t}</h3><p>${x.d}</p></div>`).join('')}</div>`+
+  `<h3 style="margin:1.2em 0 .2em;font-size:17px">台股誰在做</h3>${pchips(o.tw)}${(o.notes||[]).length?`<div class="note">${o.notes.map(n=>esc(n.t)).join('<br>')}</div>`:''}`;}
+function renderSupply(o){return `<h2 class="ct"><i>D</i>供應鏈信任</h2><p class="sub">${esc(o.lead)}</p><div class="g2p">${(o.items||[]).map(x=>`<div class="card"><h3>${x.t}</h3><p>${x.d}</p></div>`).join('')}</div>`+
+  ((o.tw||[]).length?`<h3 style="margin:1.2em 0 .2em;font-size:17px">台股誰在做</h3>${pchips(o.tw)}`:'');}
+function renderMap(m){
+  const mk=(m.mkt||[]);const mx=Math.max(...mk.map(r=>qn(r.v)||0),1);
+  const mkh=mk.length?`<h3 style="font-size:18px;margin:0 0 .3em">硬體安全細分市場</h3><div class="mk">${mk.map(r=>`<div class="row"><span>${r.m}<small style="display:block;color:var(--mute);font-size:13.5px">${r.year||''}${r.est?'・估':''}</small></span><span class="bar"><i class="${r.est?'s':''}" style="width:${Math.max(2,(qn(r.v)||0)/mx*100)}%"></i></span><b>${r.v}${r.unit?` <small style="font-size:13px;font-family:var(--sans);color:var(--mute)">${r.unit}</small>`:''}</b></div>`).join('')}</div>`:'';
+  const seg=(m.lead||[]).length?`<h3 style="font-size:18px;margin:1em 0 .4em">各段龍頭</h3><div class="segs">${m.lead.map(x=>`<div class="card"><h3>${x.seg}</h3><p>${x.cos}</p></div>`).join('')}</div>`:'';
+  const us=(m.us||[]).length?`<h3 style="font-size:18px;margin:1.4em 0 .4em">美股重點</h3><div class="us">${m.us.map(u=>`<details><summary><span class="tk">${u.tk}</span><span class="nm">${u.n}<small>${u.what||''}</small></span><span class="tg">${(u.tags||[]).map(t=>`<span>${t}</span>`).join('')}</span><span class="rv"><b>${u.rev||'—'}</b>${u.yoy||''}</span></summary><div class="ud"><section><h4>跟這波的關係</h4>${u.why||''}</section><section><h4>最近重點</h4>${u.q||''}</section><section><h4>風險</h4>${u.risk||''}</section></div></details>`).join('')}</div>`:'';
+  const kpi=(m.kpi||[]).length?`<div class="g3p" style="margin:0 0 18px">${m.kpi.map(k=>`<div class="card"><div style="font-family:var(--serif);font-weight:900;font-size:26px;color:var(--teal);line-height:1.2">${k.v}</div><p>${k.l}</p></div>`).join('')}</div>`:'';
+  const ma=(m.ma||[]).length?`<h3 style="font-size:18px;margin:1.2em 0 .4em">近年大併購</h3><div class="mk">${m.ma.map(x=>`<div class="row"><span>${x.t}</span><span style="color:var(--mute);font-size:14.5px">${x.d}</span><b>${x.v}</b></div>`).join('')}</div>`:'';
+  return `<h2 class="ct"><i>E</i>全球龍頭與美股重點</h2><p class="sub">${esc(m.leadtxt)}</p>`+kpi+mkh+(m.mktnote?`<p class="note">${m.mktnote}</p>`:'')+seg+ma+us;
+}
+// 時間軸：依年份分組，事件左右交錯掛在中線上（手機全部靠右）
+const wDate=d=>{const y=(d.match(/\d{4}/)||[''])[0],r=d.replace(y,'').replace(/^[-\s]+/,'').trim();let m=r.match(/^(\d{2})-(\d{2})$/);
+  if(m)return [y,`${+m[1]}/${+m[2]}`];if(/^\d{2}$/.test(r))return [y,`${+r} 月`];m=r.match(/^Q(\d)$/);if(m)return [y,`第 ${m[1]} 季`];return [y,r||'年內'];};
+function wtHTML(items){let h='',py='',k=0;const NOW=new Date().getFullYear();
+  for(const x of items){const [y,lab]=wDate(x.date);if(y!==py){h+=`<div class="wy${+y===NOW?' now':''}"><span>${y}</span>${+y===NOW?'<em>今年</em>':''}</div>`;py=y;}
+    h+=`<div class="we ${k++%2?'R':'L'}"><time>${lab}</time>${x.t}</div>`;}
+  return `<div class="wt">${h}</div>`;}
+function renderWatch(w){return `<h2 class="ct"><i>G</i>接下來看</h2>${wtHTML(w.timeline||[])}`+
+  ((w.risks||[]).length?`<div class="risk"><h3>風險</h3><ol>${w.risks.map(r=>`<li><b>${r.t}</b>${r.d?`：${r.d}`:''}</li>`).join('')}</ol></div>`:'');}
+
+/* RSA 小範例：用小質數走一次加密、解密，再示範「拆開 N 就拿到私鑰」 */
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113];
+const opt=v=>PR.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const dgHTML=n=>n<10?'':`<div class="dg">${'<i></i>'.repeat(Math.round(n/10))}</div><div class="dg-k">一格＝10 位數</div>`;
+function rsaHTML(r){const L=(r.locks||[]).map(k=>`<div class="lk${k.hot?' hot':''}"><div class="lk-n">${k.n}</div><div class="lk-h">${k.h}</div>${dgHTML(k.d)}<p>${k.p}</p>`+
+  (k.demo?`<button class="lk-btn" type="button">拆開 3233</button><p class="lk-out" aria-live="polite"></p>`:'')+`</div>`).join('');
+  return `<div class="dcard rsa" id="rsa" style="margin-top:calc(14px*var(--ui))"><h3>${r.t}</h3><p class="s2">${r.lead}</p><div class="locks">${L}</div><p class="rsa-note">${r.note}</p>`+
+  `<details class="rsa-more"><summary>${r.more||'完整算式'}</summary>`+
+  `<div class="rsa-g"><label>質數 p <select data-r="p">${opt(61)}</select></label><label>質數 q <select data-r="q">${opt(53)}</select></label><label>要加密的數字 <input data-r="m" type="number" min="2" value="65"></label></div>`+
+  `<ol class="rsa-st"><li>公開 N ＝ p × q ＝ <b class="pub" data-o="N"></b></li><li>保密 φ ＝ (p−1)(q−1) ＝ <b class="k" data-o="phi"></b></li>`+
+  `<li>公鑰 e ＝ <b class="pub" data-o="e"></b>；私鑰 d 要讓「e × d 除以 φ 餘 1」，所以 d ＝ <b class="k" data-o="d"></b></li>`+
+  `<li>加密：<b data-o="m"></b> 用公鑰算成 <b data-o="c"></b>；用私鑰解回 <b data-o="m2"></b></li></ol>`+
+  `<button class="rsa-btn" type="button">拆開 N 試試看</button><p class="rsa-out" aria-live="polite"></p></details></div>`;}
+document.addEventListener('click',e=>{if(!e.target.closest('.lk-btn'))return;const out=e.target.closest('.lk').querySelector('.lk-out'),N=3233;
+  const t0=performance.now();let f=2;while(N%f)f++;const ms=performance.now()-t0;
+  out.innerHTML=`${ms<1?'不到 1 毫秒':ms.toFixed(1)+' 毫秒'}就拆開：<b>3233 ＝ ${f} × ${N/f}</b>`;});
+function mpow(b,e,m){b=BigInt(b)%BigInt(m);e=BigInt(e);m=BigInt(m);let r=1n;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n;}return r;}
+function minv(a,m){let [o,r]=[a,m],[x,y]=[1,0];while(r){const t=Math.floor(o/r);[o,r]=[r,o-t*r];[x,y]=[y,x-t*y];}return ((x%m)+m)%m;}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function rsaCalc(){const box=$('#rsa');if(!box)return;const g=k=>box.querySelector(`[data-r="${k}"]`),o=k=>box.querySelector(`[data-o="${k}"]`);
+  let p=+g('p').value,q=+g('q').value;if(p===q){q=PR[(PR.indexOf(q)+1)%PR.length];g('q').value=q;}
+  const N=p*q,phi=(p-1)*(q-1);let e=[17,3,5,7,11,13,19,23,29,31,37].find(x=>gcd(x,phi)===1&&x<phi);
+  const d=minv(e,phi);let m=Math.floor(+g('m').value||2);m=Math.min(Math.max(2,m),N-1);g('m').value=m;
+  const c=mpow(m,e,N),m2=mpow(c,d,N);
+  [['N',N],['phi',phi],['e',e],['d',d],['m',m],['c',c],['m2',m2]].forEach(([k,v])=>o(k).textContent=String(v));box.querySelector('.rsa-out').textContent='';}
+document.addEventListener('change',e=>{if(e.target.closest('#rsa'))rsaCalc();});
+document.addEventListener('input',e=>{if(e.target.matches('#rsa input'))rsaCalc();});
+document.addEventListener('click',e=>{if(!e.target.closest('.rsa-btn'))return;const box=$('#rsa'),N=+box.querySelector('[data-o="N"]').textContent;
+  const t0=performance.now();let f=2;while(N%f)f++;const ms=performance.now()-t0,phi=(f-1)*(N/f-1),e2=+box.querySelector('[data-o="e"]').textContent;
+  box.querySelector('.rsa-out').innerHTML=`電腦 ${ms<1?'不到 1 毫秒':ms.toFixed(1)+' 毫秒'}就拆開 <b>${N} ＝ ${f} × ${N/f}</b>，馬上算出私鑰 d ＝ <b>${minv(e2,phi)}</b>，訊息就被解開了。`;});
+
+/* 個股深挖：先講大家知道的 → 細節解謎（附佐證）→ 為什麼是現在 → 財務模型（網頁不給目標價）*/
+const dpN=v=>typeof v==='number'&&Math.abs(v)>=1000?v.toLocaleString('en-US'):v;
+function dpModel(m){if(!m)return '';const ys=m.years||[];
+  const tb=(m.rows||[]).length?`<table class="dp-t"><thead><tr><th></th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr><td>${r.k}</td>${ys.map((y,i)=>`<td>${r.v&&r.v[i]!==''&&r.v[i]!=null?r.v[i]:'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
+  const val=m.formula_only&&m.formula?`<div class="dp-v"><div><span>EPS 怎麼算</span><small style="font-size:14.5px;color:var(--ink)">${m.formula}</small></div></div>`:'';
+  const as=(m.assume||[]).length?`<ul class="dp-as">${m.assume.map(a=>`<li><b>${a.k}</b>：${a.v}${a.by?`<small>${a.by}</small>`:''}</li>`).join('')}</ul>`:'';
+  const se=(m.sens||[]).length?`<p style="margin:10px 0 4px;font-weight:700">敏感度</p><ul class="dp-rk">${m.sens.map(x=>`<li>${x.k} → ${x.eps}</li>`).join('')}</ul>`:'';
+  return tb+val+as+se;}
+function dpOne(d,i){const ev=d.evidence||[],E={};ev.forEach(e=>E[e.id]=e);
+  const chip=ids=>(ids||[]).filter(x=>E[x]).map(x=>`<button type="button" data-lb="${d.code}:${x}">${x}</button>`).join('');
+  return `<article class="dp${i?'':' on'}" data-c="${d.code}"><div class="dp-hd"><h3>${d.name} ${d.code}</h3><span class="m">${d.market}｜收盤 ${d.close&&d.close.price||'—'} 元（${d.close&&d.close.date||''}）｜市值 ${d.mcap||'—'}</span></div>`+
+   `<p class="dp-th">${d.thesis}</p>`+
+   `<div class="dp-s"><h4><i>1</i>大家知道的</h4><ul class="dp-kn">${(d.known||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>`+
+   `<div class="dp-s"><h4><i>2</i>細節裡有什麼</h4><div class="dp-pz">${(d.puzzle||[]).map(p=>`<div class="card"><div class="q">${p.q}</div><div><p class="a">${p.a}</p>${(p.ev||[]).length?`<span class="dp-ev-ch">${chip(p.ev)}</span>`:''}</div></div>`).join('')}</div></div>`+
+   `<div class="dp-s"><h4><i>證</i>佐證</h4><div class="dp-gal">${ev.map(e=>`<figure data-lb="${d.code}:${e.id}"><img src="${e.img}" alt="${e.cap}" loading="lazy"><figcaption><b>${e.id}</b>${e.cap}<small>${e.frm}${e.date?'｜'+e.date:''}</small></figcaption></figure>`).join('')}</div></div>`+
+   `<div class="dp-s"><h4><i>3</i>為什麼是現在</h4><p class="dp-why">${d.why_now}</p><ul class="dp-cat">${(d.catalysts||[]).map(c=>`<li><time>${c.date}</time>${c.est?'<span class="est">預估日期</span>':''}<b>${c.t}</b>${c.watch?`<p>看點：${c.watch}</p>`:''}</li>`).join('')}</ul></div>`+
+   `<div class="dp-s"><h4><i>4</i>財務模型（依公司公開資料的試算）</h4>${dpModel(d.model)}</div>`+
+   ((d.risks||[]).length?`<div class="dp-s"><h4><i>!</i>風險</h4><ol class="dp-rk">${d.risks.map(r=>`<li>${r}</li>`).join('')}</ol>${(d.unknown||[]).length?`<details class="dp-un"><summary>還沒查到的（${d.unknown.length}）</summary><ul class="dp-rk">${d.unknown.map(u=>`<li>${u}</li>`).join('')}</ul></details>`:''}</div>`:'')+`</article>`;}
+function renderDeep(L){return `<h2 class="ct"><i>個股</i>五檔深挖</h2><p class="sub">先講大家知道的，再看細節裡藏著什麼；每個說法都附原始文件截圖，接著是近期的驗證時間點與財務模型。模型只是依公司公開資料做的試算，本頁不提供目標價，也不構成投資建議。</p>`+
+  `<div class="dp-tabs">${L.map((d,i)=>`<button type="button" class="${i?'':'on'}" data-dp="${d.code}"><b>${d.name}</b>${d.code}</button>`).join('')}</div>`+L.map(dpOne).join('');}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dp]');if(t){const c=t.dataset.dp;$$('.dp-tabs button').forEach(b=>b.classList.toggle('on',b===t));$$('.dp').forEach(a=>a.classList.toggle('on',a.dataset.c===c));return;}
+  const l=e.target.closest('[data-lb]');if(l&&typeof DEEP!=='undefined'){const [c,id]=l.dataset.lb.split(':'),d=DEEP.find(x=>x.code===c),ev=d&&d.evidence.find(x=>x.id===id);if(!ev)return;
+    const lb=$('#lb');lb.querySelector('img').src=ev.img;lb.querySelector('img').alt=ev.cap;lb.querySelector('figcaption').textContent=`${ev.id}　${ev.cap}（${ev.frm}${ev.date?'，'+ev.date:''}）`;lb.hidden=false;return;}
+  if(e.target.closest('#lb'))$('#lb').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb'))$('#lb').hidden=true;});
+function renderBlocks(){
+  const has=typeof D!=='undefined';
+  const R={'ai-in':has&&D.ai&&renderAI(D.ai),'pqc-in':has&&D.pqc&&renderPQC(D.pqc),'ot-in':has&&D.ot&&renderOT(D.ot),'supply-in':has&&D.supply&&renderSupply(D.supply),'map-in':has&&D.map&&renderMap(D.map),'watch-in':has&&D.watch&&renderWatch(D.watch),'deep-in':typeof DEEP!=='undefined'&&DEEP.length&&renderDeep(DEEP)};
+  if(typeof DEEP==='undefined'||!DEEP.length){const s1=$('#deep'),n1=$('#nav-deep');if(s1)s1.style.display='none';if(n1)n1.style.display='none';}
+  for(const id in R){const el=document.getElementById(id);if(!el)continue;el.innerHTML=R[id]||(typeof BLOCKS!=='undefined'&&BLOCKS[id])||'';BX(el);}
+  $('#foot').innerHTML=FOOT;
+}
+function rankRows(k){
+  const list=CO.slice().sort((a,b)=>(pctOf(b,k)??-1)-(pctOf(a,k)??-1));
+  const max=Math.max(...list.map(c=>pctOf(c,k)||0),1);
+  return list.map(c=>{const v=pctOf(c,k),est=k==='ps'?c.pse:c.pbe;
+    return `<details id="co-${c.c}"><summary><span class="rk-name">${c.n}<small>${c.c}${c.mk?'・'+c.mk:''}</small>${(c.lay||[]).map(l=>`<span class="rk-lay">${l}</span>`).join('')}</span>`+
+    `<span class="bar"><i class="${est?'s':''}" style="width:${!v?0:Math.max(1.5,v/max*100)}%"></i></span><span class="rk-pct${v==null?' na':''}">${v==null?'未揭露':pctTxt(v)}</span></summary>`+
+    `<div class="rk-d"><section><h4>做什麼</h4>${c.what||''}</section><section><h4>跟這波的關係</h4>${c.why||''}</section><section><h4>接下來看</h4>${c.next||''}${c.risk?`<p class="warn">${c.risk}</p>`:''}</section></div></details>`;}).join('');
+}
+const RKN=14;let rkAll=false;
+function rkOpenAll(){rkAll=true;$$('#rk details').forEach(d=>d.hidden=false);const mo=$('.rk-more');if(mo)mo.hidden=true;}
+function renderRank(k){const el=$('#rk');el.innerHTML=rankRows(k);const ds=$$('#rk details');
+  if(!rkAll&&ds.length>RKN){ds.slice(RKN).forEach(d=>d.hidden=true);el.insertAdjacentHTML('beforeend',`<button class="rk-more" type="button">顯示其餘 ${ds.length-RKN} 家（多半沒有揭露資安占比，或關聯弱）</button>`);}
+  BX(el);}
+function go(code){const el=document.getElementById('co-'+code);if(!el)return;if(el.hidden)rkOpenAll();el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}
+  const t=e.target.closest('.rk-tools button');if(t){$$('.rk-tools button').forEach(x=>x.classList.toggle('on',x===t));renderRank(t.dataset.k);}
+  if(e.target.closest('.rk-more'))rkOpenAll();});
+renderBlocks();rsaCalc();$('#rank-sub').innerHTML=RANKSUB;renderRank('ps');
+{const q=new URLSearchParams(location.search).get('open');if(q)setTimeout(()=>q.split(',').forEach(go),400);}
+</script>
+<script type="module">
+// 中文照詞斷行：BudouX 繁中模型找出片語邊界，插零寬空白，只在片語之間換行；數字和單位之間改成不斷行空白。CDN 載不到就照原樣顯示
+const SKIP='svg,code,pre,script,style,textarea,select,nav,.rk-name,[data-nobx]';
+const HAN=/[㐀-鿿豈-﫿぀-ヿ]/;
+const CLOSE=/[，。、；：！？」』）〕】》〉…‥%％·・,.;:!?)\]}]/,OPEN=/[「『（〔【《〈([{]/;
+const NUMU=/(\d) (?=(?:[顆個倍年月日季億萬兆元美家條座台組次層度週天秒分時噸人位面道架艘公毫小戶片張支份項款種成%％°]|[kMGT]?(?:bps|Hz|W|B)\b|kg|km|mm|nm|dB))/g;
+const KEEP=/本身|後量子密碼|資安|防火牆|信任根|後量子|量子電腦|量子|密碼學|密碼|加密|解密|加解密|金鑰|簽章|憑證|演算法|韌體|晶片|晶粒|伺服器|管理晶片|資料中心|勒索|漏洞|零日|釣魚|深偽|帳號|密碼|身分|網路|邊界|工控|供應鏈|營收|毛利率|毛利|季增|季減|年增|年減|億元|出貨|量產|認證|資安服務|硬體|軟體|攻擊|駭客|防線|國安局|行政命令|美國|中國|台灣|歐盟|雲端|端點|代理|模型|前三季|上半年|下半年/g;
+const ZW='​',DONE=new WeakMap();
+let P=null;
+try{P=(await import('https://cdn.jsdelivr.net/npm/budoux@0.7.0/+esm')).loadDefaultTraditionalChineseParser();}catch(e){P=null;}
+if(P){
+  const ok=(a,b)=>a&&b&&!/\s/.test(a)&&!/\s/.test(b)&&!CLOSE.test(b)&&!OPEN.test(a)&&(HAN.test(a)||HAN.test(b));
+  const fix=seg=>{
+    if(seg.every(n=>DONE.get(n)===n.data))return HAN.test(seg.map(n=>n.data).join(''));
+    const parts=seg.map(n=>n.data.split(ZW).join('').replace(/⁠/g,'').replace(NUMU,'$1 ').replace(/([\d%])([–~～])(?=\d)/g,'$1⁠$2⁠')),s=parts.join(''),han=HAN.test(s);
+    let out=parts;
+    if(han){const cuts=new Set();let k=0;for(const p of P.parse(s)){k+=p.length;cuts.add(k);}
+      for(const m of s.matchAll(KEEP))for(let j=m.index+1;j<m.index+m[0].length;j++)cuts.delete(j);
+      let g=0;out=parts.map(t=>{let o='';for(const ch of t){if(g>0&&cuts.has(g)&&ok(s[g-1],ch))o+=ZW;o+=ch;g+=ch.length;}return o;});}
+    seg.forEach((n,i)=>{if(n.data!==out[i])n.data=out[i];DONE.set(n,n.data);});
+    return han;};
+  window.bx=root=>{
+    if(!root||!root.isConnected)return;
+    const dc=new Map(),inl=el=>{let v=dc.get(el);if(v===undefined){const d=getComputedStyle(el).display;v=d==='inline'||d==='contents';dc.set(el,v);}return v;};
+    const roots=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    for(let n;(n=tw.nextNode());){if(!/\S/.test(n.data))continue;let e=n.parentElement;if(!e||e.closest(SKIP))continue;while(e!==root&&e.parentElement&&inl(e))e=e.parentElement;roots.add(e);}
+    roots.forEach(r=>{const segs=[];let cur=[];const cut=()=>{if(cur.length)segs.push(cur);cur=[];};
+      (function walk(el){for(const c of el.childNodes){if(c.nodeType===3){cur.push(c);continue;}if(c.nodeType!==1)continue;if(c.tagName==='BR'||c.matches(SKIP)||!inl(c)){cut();continue;}walk(c);}})(r);
+      cut();let han=false;segs.forEach(sg=>{if(fix(sg))han=true;});
+      if(han&&r.style.wordBreak!=='keep-all'){r.style.wordBreak='keep-all';r.style.overflowWrap='anywhere';}});};
+  window.bx(document.body);
+  document.addEventListener('toggle',e=>{if(e.target.open)window.bx(e.target);},true);
+  document.addEventListener('copy',e=>{const t=String(getSelection());if(!/[​⁠]/.test(t)||!e.clipboardData)return;e.clipboardData.setData('text/plain',t.replace(/[​⁠]/g,''));e.preventDefault();});
+}
+</script>
+</body>
+</html>

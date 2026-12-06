@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資安硬體模型檢查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05080d;color:#dce5e8;font:14px system-ui,sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100vh}header{position:fixed;left:28px;top:24px;pointer-events:none}h1{font-size:20px;font-weight:500;margin:4px 0}small{color:#7e9ba6;letter-spacing:.16em}nav{position:fixed;right:24px;top:24px;display:flex;gap:5px;flex-wrap:wrap;max-width:50vw;justify-content:flex-end}a{color:#a6b8c0;text-decoration:none;padding:8px 10px;border:1px solid #293b45;border-radius:3px;background:#081119bb}a.active{color:#aff5db;border-color:#6ca797}#stats{position:fixed;left:28px;bottom:24px;color:#9bb1ba;white-space:pre;font:12px/1.7 monospace;pointer-events:none}#controls{position:fixed;right:24px;bottom:24px;display:flex;gap:12px;color:#a9c2c9}label{display:grid;gap:5px;font-size:11px}input{width:90px;accent-color:#89d7c0}#error{position:fixed;inset:30%;color:#ffc8ac;white-space:pre-wrap}@media(max-width:650px){header{left:16px;top:16px}nav{top:85px;left:12px;right:12px;max-width:none;justify-content:flex-start}#controls{right:12px;gap:5px}input{width:55px}#stats{left:12px;bottom:75px}}
+</style></head><body>
+<header><small>HARDWARE / MATERIAL STUDY</small><h1 id="title">資安硬體模型</h1></header><nav id="nav"></nav><div id="stats"></div><div id="controls"></div><div id="error"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="../src/models.js"></script>
+<script>
+window.READY=false;window.ERRORS=[];
+window.addEventListener('error',e=>{window.ERRORS.push(e.message);document.getElementById('error').textContent=e.message});
+try {
+  const T=THREE,q=new URLSearchParams(location.search),view=q.get('v')||'hero';
+  const names={hero:'冷通道 / 主角機櫃',fw:'網路資安設備',srvOut:'1U 伺服器 / 主機板',gpu:'8 GPU 運算抽屜',dcscm:'管理與安全模組',chips:'管理晶片 / 信任根',die:'矽晶粒 / 剖面',qc:'稀釋冷凍機 / 格密碼',people:'端點 / 登入與郵件'};
+  document.getElementById('title').textContent=names[view]||names.hero;
+  document.getElementById('nav').innerHTML=Object.entries(names).map(([k,v])=>'<a class="'+(k===view?'active':'')+'" href="?v='+k+'" title="'+v+'">'+k+'</a>').join('');
+  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  document.body.insertBefore(renderer.domElement,document.body.firstChild);
+  const scene=new T.Scene();scene.background=new T.Color('#05080d');
+  const pmrem=new T.PMREMGenerator(renderer),room=new T.RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose()});pmrem.dispose();
+  const model=CyberModels.build(T,{anisotropy:renderer.capabilities.getMaxAnisotropy()});scene.add(model.root);
+  const key=new T.DirectionalLight(0xfff3df,1.4);scene.add(key,key.target);
+  const camera=new T.PerspectiveCamera(42,innerWidth/innerHeight,.002,300);
+  const state={srvOut:['srvOut','dcscm','chips'].includes(view)?1:0,lidOff:['srvOut','dcscm','chips'].includes(view)?1:0,gpuOut:view==='gpu'?1:0,dieCut:view==='die'?.75:0,holo:view==='people'?1:0};model.set(state);
+  const v=(x,y,z)=>new T.Vector3(x,y,z),at=(name)=>model.anchors[name]?.clone()||v();
+  let target=v(1,9,0),eye=v(12,15,26);
+  if(view==='hero'){target=v(3,10,9);eye=v(-22,12,16);camera.fov=65;}
+  if(view==='fw'){target=at('fw').add(v(0,0,4.85));eye=target.clone().add(v(3,1.2,7.7));camera.fov=34;}
+  if(view==='srvOut'){target=at('board').add(v(0,0,.4));eye=target.clone().add(v(5.5,8.5,6.8));camera.fov=42;}
+  if(view==='gpu'){target=at('gpuTray').add(v(0,-.25,0));eye=target.clone().add(v(7.2,7,9));camera.fov=48;}
+  if(view==='dcscm'){target=at('dcscm');eye=target.clone().add(v(.8,1.2,1.0));camera.fov=44;}
+  if(view==='chips'){target=at('bmc').lerp(at('rot'),.45).add(v(0,0,.05));eye=target.clone().add(v(.38,.55,.49));camera.fov=42;}
+  if(view==='die'){target=v(40,.2,0);eye=v(46,6.4,7.5);camera.fov=40;camera.far=18;}
+  if(view==='qc'){target=v(-37.8,5.5,0);eye=v(-24,12,19);camera.fov=48;}
+  if(view==='people'){target=at('laptop').add(v(.4,1.5,0));eye=target.clone().add(v(4.3,3.4,7));camera.fov=55;}
+  camera.position.copy(eye);camera.lookAt(target);camera.updateProjectionMatrix();
+  key.position.copy(target).add(v(-8,15,10));key.target.position.copy(target);
+  key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+  const shadowSpan={hero:25,fw:4,srvOut:6,gpu:7,dcscm:.85,chips:.5,die:4,qc:13,people:5}[view]||20;
+  Object.assign(key.shadow.camera,{left:-shadowSpan,right:shadowSpan,top:shadowSpan,bottom:-shadowSpan,near:1,far:50});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=shadowSpan*.001;
+  function render(t=1.3){model.update(t);renderer.render(scene,camera);window.STATS={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:model.userData.textures.length,geometries:renderer.info.memory.geometries};document.getElementById('stats').textContent='DRAW CALLS  '+STATS.calls+' / 400\nTRIANGLES   '+STATS.triangles.toLocaleString()+' / 1,500,000\n2048 MAPS   '+STATS.textures+' / 12\n拖曳旋轉 · 滾輪縮放';window.READY=true;}
+  let dirty=true,drag=null;
+  renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+  renderer.domElement.addEventListener('pointerup',()=>drag=null);
+  renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;const d=camera.position.clone().sub(target),s=new T.Spherical().setFromVector3(d);s.theta-=(e.clientX-drag.x)*.006;s.phi=T.MathUtils.clamp(s.phi+(e.clientY-drag.y)*.006,.04,Math.PI-.04);camera.position.copy(target).add(new T.Vector3().setFromSpherical(s));camera.lookAt(target);drag={x:e.clientX,y:e.clientY};dirty=true;});
+  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camera.position.sub(target).multiplyScalar(Math.exp(e.deltaY*.001)).add(target);dirty=true},{passive:false});
+  for(const [k,title] of Object.entries({srvOut:'伺服器抽屜',lidOff:'上蓋',gpuOut:'GPU 抽屜',dieCut:'晶粒剖面',holo:'全息面板'})){const l=document.createElement('label');l.textContent=title;const input=document.createElement('input');input.type='range';input.min=0;input.max=1;input.step=.01;input.value=state[k];input.addEventListener('input',()=>{state[k]=+input.value;model.set(state);dirty=true});l.appendChild(input);document.getElementById('controls').appendChild(l);}
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true});
+  // Deterministic by default; ?animate=1 enables animation without busy-looping screenshots.
+  render(Number(q.get('t')||1.3));let last=0;
+  function tick(ms){requestAnimationFrame(tick);if(dirty||(q.has('animate')&&ms-last>50)){render(q.has('animate')?ms*.001:Number(q.get('t')||1.3));last=ms;dirty=false;}}requestAnimationFrame(tick);
+  window.MODEL=model;window.VIEWER={renderer,scene,camera,render,state};
+} catch(e){window.ERRORS.push(e.stack);document.getElementById('error').textContent=e.stack;console.error(e);}
+</script></body></html>
