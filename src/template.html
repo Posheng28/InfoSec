@@ -307,6 +307,33 @@ table.dt td:first-child{color:var(--dt);font-weight:700;white-space:nowrap}
 #lb[hidden]{display:none}#lb figure{margin:0;max-width:min(1200px,96vw)}#lb img{max-width:100%;max-height:82vh;display:block;margin:0 auto;background:#fff;border-radius:6px}
 #lb figcaption{color:#eaf2fb;margin-top:10px;font-size:15px;text-align:center}
 @media(max-width:700px){.dp-pz .card{grid-template-columns:1fr}.dp-as{grid-template-columns:1fr}.dp-hd h3{font-size:24px}}
+/* 量子表 */
+.qt-lg{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 16px;font-size:14px;color:var(--mute)}
+.qt-s{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.qt-s.s0{background:var(--teal);color:#fff}.qt-s.s1{background:#3d8ea6;color:#fff}.qt-s.s2{background:var(--amber);color:#fff}
+.qt-s.s3{background:var(--amber-soft);color:var(--amber)}.qt-s.s4{background:#eceae4;color:var(--mute)}
+.qt-g{margin:0 0 18px}.qt-g h3{font-family:var(--serif);font-weight:900;font-size:21px;margin:0 0 2px}.qt-g h3 small{font-family:var(--sans);font-weight:400;font-size:14.5px;color:var(--mute);margin-left:10px}
+.qt-r{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:4px 16px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.qt-r .n b{font-size:16.5px}.qt-r .n small{display:block;color:var(--mute);font-size:13px}
+.qt-r .w{color:var(--mute);font-size:14px}.qt-r .q{font-size:15.5px;line-height:1.6}
+.qt-empty{color:var(--mute);font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.qt-r{grid-template-columns:1fr auto}.qt-r .n{grid-column:1}.qt-r .qt-s{grid-column:2;grid-row:1}.qt-r .body{grid-column:1/3}}
+/* 關聯弱的公司（摺疊） */
+.rk-weak{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:8px 14px;background:var(--card)}
+.rk-weak summary{cursor:pointer;font-weight:700;color:var(--mute);font-size:15.5px}.rk-weak summary span{font-weight:400;margin-left:10px;font-size:14px}
+.rk-weak ul{list-style:none;margin:10px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 18px}
+.rk-weak li{font-size:15px;line-height:1.55;padding:4px 0;border-bottom:1px dotted var(--line)}.rk-weak li b{margin-right:6px}.rk-weak li small{color:var(--mute);margin-right:8px}
+.rk-weak li span{color:#454a55}
+/* 個股細節卡（照低軌衛星頁 viz_card.css，class 一律 vz-） */
+/*@VZCSS@*/
+.rk-d.v{display:block;padding:12px 16px 16px}
+/* 原本 .rk-d 的 section／h4 樣式不要套進細節卡 */
+.rk-d.v .vz-sec{background:none;border-radius:0;padding:0;font-size:inherit;line-height:inherit}
+@container (min-width:820px){.rk-d.v .vz-sec+.vz-sec{padding-left:14px}}
+@container (max-width:819px){.rk-d.v .vz-sec+.vz-sec{padding-top:12px}}
+.rk-d.v .vz-h{margin:0;font-size:14px;letter-spacing:.06em;color:var(--vz-pri)}
+.rk-s{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 12px;font-size:15px;color:#454a55}
+.rk-s b{font-family:var(--serif);font-weight:900;font-size:22px;color:var(--teal)}
 /* 平板 */
 @media(min-width:701px) and (max-width:1020px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#hero{width:62vw}}
 /* 手機 */
@@ -335,6 +362,7 @@ table.dt td:first-child{color:var(--dt);font-weight:700;white-space:nowrap}
  <a class="l" href="#story" data-st="people">跟著攻擊走</a>
  <a class="l" href="#ai">AI 駭客</a>
  <a class="l" href="#pqc">量子與 PQC</a>
+ <a class="l" href="#qtab" id="nav-qt">量子表</a>
  <a class="l" href="#ot">工控</a>
  <a class="l" href="#supply">供應鏈</a>
  <a class="l" href="#map">全球地圖</a>
@@ -360,6 +388,7 @@ table.dt td:first-child{color:var(--dt);font-weight:700;white-space:nowrap}
 <section class="dk" id="pqc"><div class="wrap" id="pqc-in"></div></section>
 
 <main class="paper">
+ <section class="ch" id="qtab"><div class="wrap" id="qtab-in"></div></section>
  <section class="ch" id="ot"><div class="wrap" id="ot-in"></div></section>
  <section class="ch" id="supply"><div class="wrap" id="supply-in"></div></section>
  <section class="ch" id="map"><div class="wrap" id="map-in"></div></section>
@@ -385,6 +414,9 @@ table.dt td:first-child{color:var(--dt);font-weight:700;white-space:nowrap}
 const BX=el=>{if(el&&window.bx)window.bx(el);};
 /*@DATA@*/
 /*@DEEP@*/
+/*@QT@*/
+/*@CV@*/
+/*@VZJS@*/
 /*@MODELS@*/
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const MOB=()=>innerWidth<=700;
@@ -692,27 +724,37 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dp]');if(t
     const lb=$('#lb');lb.querySelector('img').src=ev.img;lb.querySelector('img').alt=ev.cap;lb.querySelector('figcaption').textContent=`${ev.id}　${ev.cap}（${ev.frm}${ev.date?'，'+ev.date:''}）`;lb.hidden=false;return;}
   if(e.target.closest('#lb'))$('#lb').hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb'))$('#lb').hidden=true;});
+
+/* 量子表：依供應鏈分組，標出每家走到哪一步 */
+function renderQT(Q){const st=Q.stages,ix=x=>st.indexOf(x);
+  const lg=`<div class="qt-lg">${st.map((x,i)=>`<span class="qt-s s${i}">${x}</span>`).join('')}</div>`;
+  return `<h2 class="ct"><i>量子</i>量子供應鏈台股</h2><p class="sub">${Q.lead}</p>`+lg+Q.groups.map(g=>{const L=Q.co.filter(c=>c.g===g.g).sort((a,b)=>ix(a.stage)-ix(b.stage));
+    return `<div class="qt-g"><h3>${g.g}<small>${g.what}</small></h3>`+(L.length?L.map(c=>`<div class="qt-r"><div class="n"><b>${c.n}</b><small>${c.c}・${c.mk}</small></div><div class="body"><div class="w">${c.what}</div><div class="q">${c.q}</div></div><span class="qt-s s${ix(c.stage)}">${c.stage}</span></div>`).join(''):'')+(g.empty?`<div class="qt-empty">${g.empty}</div>`:'')+`</div>`;}).join('');}
 function renderBlocks(){
   const has=typeof D!=='undefined';
-  const R={'ai-in':has&&D.ai&&renderAI(D.ai),'pqc-in':has&&D.pqc&&renderPQC(D.pqc),'ot-in':has&&D.ot&&renderOT(D.ot),'supply-in':has&&D.supply&&renderSupply(D.supply),'map-in':has&&D.map&&renderMap(D.map),'watch-in':has&&D.watch&&renderWatch(D.watch),'deep-in':typeof DEEP!=='undefined'&&DEEP.length&&renderDeep(DEEP)};
+  const R={'ai-in':has&&D.ai&&renderAI(D.ai),'pqc-in':has&&D.pqc&&renderPQC(D.pqc),'ot-in':has&&D.ot&&renderOT(D.ot),'supply-in':has&&D.supply&&renderSupply(D.supply),'map-in':has&&D.map&&renderMap(D.map),'watch-in':has&&D.watch&&renderWatch(D.watch),'deep-in':typeof DEEP!=='undefined'&&DEEP.length&&renderDeep(DEEP),'qtab-in':typeof QT!=='undefined'&&QT.co.length&&renderQT(QT)};
   if(typeof DEEP==='undefined'||!DEEP.length){const s1=$('#deep'),n1=$('#nav-deep');if(s1)s1.style.display='none';if(n1)n1.style.display='none';}
   for(const id in R){const el=document.getElementById(id);if(!el)continue;el.innerHTML=R[id]||(typeof BLOCKS!=='undefined'&&BLOCKS[id])||'';BX(el);}
   $('#foot').innerHTML=FOOT;
 }
 function rankRows(k){
-  const list=CO.slice().sort((a,b)=>(pctOf(b,k)??-1)-(pctOf(a,k)??-1));
+  const list=CO.filter(c=>!c.weak).sort((a,b)=>(pctOf(b,k)??-1)-(pctOf(a,k)??-1));
   const max=Math.max(...list.map(c=>pctOf(c,k)||0),1);
   return list.map(c=>{const v=pctOf(c,k),est=k==='ps'?c.pse:c.pbe;
     return `<details id="co-${c.c}"><summary><span class="rk-name">${c.n}<small>${c.c}${c.mk?'・'+c.mk:''}</small>${(c.lay||[]).map(l=>`<span class="rk-lay">${l}</span>`).join('')}</span>`+
     `<span class="bar"><i class="${est?'s':''}" style="width:${!v?0:Math.max(1.5,v/max*100)}%"></i></span><span class="rk-pct${v==null?' na':''}">${v==null?'未揭露':pctTxt(v)}</span></summary>`+
-    `<div class="rk-d"><section><h4>做什麼</h4>${c.what||''}</section><section><h4>跟這波的關係</h4>${c.why||''}</section><section><h4>接下來看</h4>${c.next||''}${c.risk?`<p class="warn">${c.risk}</p>`:''}</section></div></details>`;}).join('');
+    (typeof CV!=='undefined'&&CV[c.c]?`<div class="rk-d v"><p class="rk-s"><b>${v==null?'未揭露':pctTxt(v)}</b>${CV[c.c].per?`<span>${CV[c.c].per}</span>`:''}<span>${c.what||''}</span></p>${vizCardHTML(c.c)}</div></details>`:
+    `<div class="rk-d"><section><h4>做什麼</h4>${c.what||''}</section><section><h4>跟這波的關係</h4>${c.why||''}</section><section><h4>接下來看</h4>${c.next||''}${c.risk?`<p class="warn">${c.risk}</p>`:''}</section></div></details>`);}).join('')+weakHTML();
 }
+// 關聯弱的公司：有資安相關說法，但沒有資安營收或占比很小；一行說明，不做細節卡
+function weakHTML(){const W=CO.filter(c=>c.weak);if(!W.length)return '';
+  return `<details class="rk-weak" id="rk-weak"><summary>關聯弱的公司（${W.length} 家）<span>有資安相關說法，但沒有資安營收，或資安只占很小一塊</span></summary><ul>${W.map(c=>`<li id="co-${c.c}"><b>${c.n}</b><small>${c.c}${c.mk?'・'+c.mk:''}</small><span>${c.weak}</span></li>`).join('')}</ul></details>`;}
 const RKN=14;let rkAll=false;
-function rkOpenAll(){rkAll=true;$$('#rk details').forEach(d=>d.hidden=false);const mo=$('.rk-more');if(mo)mo.hidden=true;}
-function renderRank(k){const el=$('#rk');el.innerHTML=rankRows(k);const ds=$$('#rk details');
-  if(!rkAll&&ds.length>RKN){ds.slice(RKN).forEach(d=>d.hidden=true);el.insertAdjacentHTML('beforeend',`<button class="rk-more" type="button">顯示其餘 ${ds.length-RKN} 家（多半沒有揭露資安占比，或關聯弱）</button>`);}
+function rkOpenAll(){rkAll=true;$$('#rk > details:not(.rk-weak)').forEach(d=>d.hidden=false);const mo=$('.rk-more');if(mo)mo.hidden=true;}
+function renderRank(k){const el=$('#rk');el.innerHTML=rankRows(k);const ds=$$('#rk > details:not(.rk-weak)');
+  if(!rkAll&&ds.length>RKN){ds.slice(RKN).forEach(d=>d.hidden=true);ds[RKN-1].insertAdjacentHTML('afterend',`<button class="rk-more" type="button">顯示其餘 ${ds.length-RKN} 家（多半沒有揭露資安占比）</button>`);}
   BX(el);}
-function go(code){const el=document.getElementById('co-'+code);if(!el)return;if(el.hidden)rkOpenAll();el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});}
+function go(code){const el=document.getElementById('co-'+code);if(!el)return;if(el.tagName==='LI'){$('#rk-weak').open=true;}else{if(el.hidden)rkOpenAll();el.open=true;}el.scrollIntoView({block:'center',behavior:'smooth'});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}
   const t=e.target.closest('.rk-tools button');if(t){$$('.rk-tools button').forEach(x=>x.classList.toggle('on',x===t));renderRank(t.dataset.k);}
   if(e.target.closest('.rk-more'))rkOpenAll();});

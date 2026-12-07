@@ -13,6 +13,10 @@ for mark, path in (("/*@DATA@*/", os.path.join("src", "data.js")), ("/*@MODELS@*
 # 個股深挖：tools/make_deep.py 產生 src/deep.js，沒有就給空陣列
 dp = os.path.join(here, "src", "deep.js")
 out = out.replace("/*@DEEP@*/", rd("src", "deep.js").strip() if os.path.exists(dp) else "const DEEP=[];")
+# 個股細節卡：資料 src/co_viz.js（CV）、程式 src/viz_card.js、樣式 src/viz_card.css（都照低軌衛星頁）
+for mark, name, empty in (("/*@QT@*/", "quantum.js", "const QT={co:[],groups:[],stages:[]};"), ("/*@CV@*/", "co_viz.js", "const CV={};"), ("/*@VZJS@*/", "viz_card.js", ""), ("/*@VZCSS@*/", "viz_card.css", "")):
+    fp = os.path.join(here, "src", name)
+    out = out.replace(mark, rd("src", name).strip() if os.path.exists(fp) else empty)
 for name in ("CYBER.html", "index.html"):
     io.open(os.path.join(here, name), "w", encoding="utf-8", newline="\n").write(out)
 print("built", len(out), "chars")
